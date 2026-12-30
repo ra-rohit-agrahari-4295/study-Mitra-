@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PadhLe (पढ़ले) — Board Study Arena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'Noto Sans Devanagari', 'sans-serif'],
+                        sans: ['Nunito', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --paper: #FFFBF2;
+            --ink: #2B2D42;
+            --sun: #FFD166;
+            --coral: #FF6B6B;
+            --mint: #06D6A0;
+            --sky: #4D96FF;
+            --sticky: #FFF3A3;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--paper);
+            background-image: radial-gradient(#E5DAC3 1.6px, transparent 1.6px);
+            background-size: 22px 22px;
+            color: var(--ink);
+            font-family: 'Nunito', 'Noto Sans Devanagari', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tactile-card {
+            background: #FFFFFF;
+            border: 3px solid var(--ink);
+            border-radius: 22px;
+            box-shadow: 0 6px 0 var(--ink);
+        }
+
+        .tactile-card-sm {
+            background: #FFFFFF;
+            border: 2.5px solid var(--ink);
+            border-radius: 18px;
+            box-shadow: 0 4px 0 var(--ink);
+        }
+
+        .tactile-btn {
+            border: 2.5px solid var(--ink);
+            border-radius: 16px;
+            box-shadow: 0 4px 0 var(--ink);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .tactile-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--ink);
+        }
+
+        .tactile-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .tactile-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .sticky-note {
+            background: var(--sticky);
+            border: 2.5px solid var(--ink);
+            border-radius: 18px;
+            box-shadow: 0 5px 0 var(--ink);
+        }
+
+        .notebook-lines {
+            background-color: #FFFDF7;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 30px,
+                #CBD5E1 31px
+            );
+            line-height: 31px;
+            padding: 8px 14px;
+            border: 2.5px solid var(--ink);
+            border-radius: 16px;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes floatOwl {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float-owl {
+            animation: floatOwl 3s ease-in-out infinite;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 120;
+        }
+
+        /* Guruji High-Priority Layering */
+        #guruji-fab {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 9999;
+            pointer-events: auto;
+        }
+
+        #guruji-drawer {
+            position: fixed;
+            bottom: 84px;
+            right: 14px;
+            width: min(94vw, 400px);
+            max-height: 80dvh;
+            background: #FFFBF2;
+            border: 3px solid var(--ink);
+            border-radius: 22px;
+            box-shadow: 0 8px 0 var(--ink);
+            z-index: 9999;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #guruji-drawer.hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-40 bg-[#FFFBF2]/95 backdrop-blur border-b-[3px] border-[#2B2D42]">
+        <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+            <button type="button" onclick="goHome()" class="flex items-center gap-2.5 text-left focus:outline-none">
+                <div class="w-10 h-10 rounded-2xl bg-[#FFD166] border-[2.5px] border-[#2B2D42] shadow-[0_3px_0_#2B2D42] flex items-center justify-center text-xl">
+                    🎒
+                </div>
+                <div class="leading-tight">
+                    <div class="font-display font-bold text-lg sm:text-xl text-[#2B2D42]">
+                        PadhLe <span class="text-[#FF6B6B]">(पढ़ले)</span>
+                    </div>
+                    <div id="hud-board-label" class="text-[11px] font-extrabold text-[#4D96FF]">JAC Board • हिंदी</div>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="bg-white border-2 border-[#2B2D42] rounded-full px-2.5 py-1 text-xs font-extrabold shadow-[0_2px_0_#2B2D42]">
+                    ⭐ <span id="hud-xp">0</span>
+                </div>
+                <div class="bg-[#FFF1D6] border-2 border-[#2B2D42] rounded-full px-2.5 py-1 text-xs font-extrabold shadow-[0_2px_0_#2B2D42]">
+                    🔥 <span id="hud-streak">0</span>
+                </div>
+                <button type="button" onclick="openSettingsModal()" id="btn-settings" class="tactile-btn bg-white px-3 py-1.5 text-xs sm:text-sm font-display font-bold flex items-center gap-1">
+                    ⚙️ <span id="lbl-settings">सेटिंग्स</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-5 pb-28">
+        <!-- HOME HUB -->
+        <section id="screen-home" class="space-y-6">
+            <div class="tactile-card p-5 sm:p-6 bg-gradient-to-br from-[#FFF4D2] to-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-full bg-[#FFD166] border-[3px] border-[#2B2D42] shadow-[0_4px_0_#2B2D42] flex items-center justify-center text-4xl shrink-0">
+                        📚
+                    </div>
+                    <div>
+                        <span id="hero-badge" class="inline-block bg-[#06D6A0]/25 border-2 border-[#2B2D42] rounded-full px-2.5 py-0.5 text-[11px] font-extrabold mb-1">
+                            JAC Board • Topper Arena
+                        </span>
+                        <h1 id="hero-title" class="font-display text-2xl sm:text-3xl font-bold text-[#2B2D42]">
+                            आज क्या पक्का करना है?
+                        </h1>
+                        <p id="hero-subtitle" class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+                            50 सवालों का मैच, मेडल पोडियम, ऑनलाइन रूम और गुरुजी की मदद!
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="openSettingsModal()" class="tactile-btn bg-[#4D96FF] text-white px-3.5 py-2 text-xs sm:text-sm font-display font-bold">
+                        🌐 <span id="lbl-board-lang-chip">बोर्ड / भाषा</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Class Selector -->
+            <div class="space-y-2">
+                <div id="lbl-select-class" class="font-display font-bold text-base text-[#2B2D42]">🏫 अपनी क्लास चुनें</div>
+                <div id="class-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Subject Selector -->
+            <div class="space-y-2">
+                <div id="lbl-select-subject" class="font-display font-bold text-base text-[#2B2D42]">📖 विषय चुनें</div>
+                <div id="subject-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Primary Mode Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button type="button" onclick="start50Match()" class="tactile-btn bg-[#FFD166] p-5 text-left flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white border-2 border-[#2B2D42] rounded-full px-2.5 py-0.5 text-[11px] font-black">50 MCQ</span>
+                        <span class="text-2xl">🏆</span>
+                    </div>
+                    <div>
+                        <div id="mode-50-title" class="font-display font-bold text-xl text-[#2B2D42]">50-सवाल मैच</div>
+                        <div id="mode-50-desc" class="text-xs font-bold text-[#2B2D42]/80 mt-0.5">40+ 🥇 • 30+ 🥈 • 25+ 🥉</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openSubjectiveScreen()" class="tactile-btn bg-[#06D6A0] p-5 text-left flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white border-2 border-[#2B2D42] rounded-full px-2.5 py-0.5 text-[11px] font-black">WRITING</span>
+                        <span class="text-2xl">✍️</span>
+                    </div>
+                    <div>
+                        <div id="mode-subj-title" class="font-display font-bold text-xl text-[#2B2D42]">सब्जेक्टिव अभ्यास</div>
+                        <div id="mode-subj-desc" class="text-xs font-bold text-[#2B2D42]/80 mt-0.5">नोटबुक में लिखो व मॉडल उत्तर देखो</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openOnlineLobby()" class="tactile-btn bg-[#4D96FF] text-white p-5 text-left flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white text-[#2B2D42] border-2 border-[#2B2D42] rounded-full px-2.5 py-0.5 text-[11px] font-black">LIVE ROOM</span>
+                        <span class="text-2xl">⚔️</span>
+                    </div>
+                    <div>
+                        <div id="mode-online-title" class="font-display font-bold text-xl">ऑनलाइन मैच</div>
+                        <div id="mode-online-desc" class="text-xs font-bold text-white/90 mt-0.5">फ़ोन-सर्वर रूम कोड व शायरी ट्रॉफी</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Medal Rules Strip -->
+            <div class="tactile-card-sm p-4 bg-white grid grid-cols-3 gap-2 text-center">
+                <div class="bg-[#FFF4D2] border-2 border-[#2B2D42] rounded-xl p-2">
+                    <div class="text-xl">🥇</div>
+                    <div id="rule-gold" class="font-display font-bold text-xs sm:text-sm">40+ सही • First</div>
+                </div>
+                <div class="bg-[#F1F5F9] border-2 border-[#2B2D42] rounded-xl p-2">
+                    <div class="text-xl">🥈</div>
+                    <div id="rule-silver" class="font-display font-bold text-xs sm:text-sm">30–39 • Second</div>
+                </div>
+                <div class="bg-[#FFE8D6] border-2 border-[#2B2D42] rounded-xl p-2">
+                    <div class="text-xl">🥉</div>
+                    <div id="rule-bronze" class="font-display font-bold text-xs sm:text-sm">25–29 • Third</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MCQ MATCH SCREEN -->
+        <section id="screen-mcq" class="hidden space-y-4">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3 py-2 text-sm font-display font-bold">⬅️</button>
+                <div class="flex-1 bg-white border-[2.5px] border-[#2B2D42] rounded-full h-5 overflow-hidden p-0.5">
+                    <div id="mcq-progress-bar" class="h-full bg-[#06D6A0] rounded-full transition-all duration-300" style="width: 2%;"></div>
+                </div>
+                <span id="mcq-counter" class="bg-[#FFD166] border-2 border-[#2B2D42] rounded-full px-3 py-1 text-xs sm:text-sm font-display font-bold">
+                    सवाल 1 / 50
+                </span>
+            </div>
+
+            <div class="tactile-card p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="mcq-meta-badge" class="bg-[#4D96FF] text-white border-2 border-[#2B2D42] rounded-full px-3 py-0.5 text-xs font-extrabold">
+                        JAC • Science
+                    </span>
+                    <span id="mcq-score-badge" class="bg-[#FFF4D2] border-2 border-[#2B2D42] rounded-full px-3 py-0.5 text-xs font-extrabold">
+                        सही: 0 | ❤️ 5
+                    </span>
+                </div>
+
+                <h2 id="mcq-question-text" class="font-display text-lg sm:text-2xl font-bold text-[#2B2D42] leading-snug"></h2>
+
+                <div id="mcq-options" class="grid grid-cols-1 gap-2.5"></div>
+
+                <!-- Correct Banner -->
+                <div id="mcq-correct-box" class="hidden bg-[#D8F8F4] border-[2.5px] border-[#2B2D42] rounded-2xl p-4 flex items-center gap-3">
+                    <span class="text-2xl">🎉</span>
+                    <div>
+                        <div id="mcq-correct-title" class="font-display font-bold text-base text-[#2B2D42]">एकदम सही! +10 XP</div>
+                        <div id="mcq-correct-sub" class="text-xs font-bold text-slate-700">शानदार पकड़ है!</div>
+                    </div>
+                </div>
+
+                <!-- Wrong Sticky-Note Explanation -->
+                <div id="mcq-wrong-box" class="hidden sticky-note p-4 sm:p-5 space-y-2">
+                    <div class="font-display font-bold text-base sm:text-lg text-[#2B2D42] flex items-center gap-2">
+                        <span>💡</span> <span id="wrong-card-heading">रुको, कॉन्सेप्ट समझो!</span>
+                    </div>
+                    <p id="wrong-card-why" class="text-xs sm:text-sm font-bold text-[#2B2D42]"></p>
+                    <div class="bg-white border-2 border-[#2B2D42] rounded-xl p-3 text-xs sm:text-sm font-bold text-[#2B2D42]">
+                        <span class="text-[#4D96FF] font-extrabold">Trick:</span> <span id="wrong-card-trick"></span>
+                    </div>
+                </div>
+
+                <!-- Online Rival Mini-Board -->
+                <div id="online-live-strip" class="hidden bg-[#EEF5FF] border-2 border-[#2B2D42] rounded-2xl p-3">
+                    <div class="text-xs font-extrabold text-[#2B2D42] mb-1.5">⚔️ Live Room Leaderboard</div>
+                    <div id="online-leaderboard-rows" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold"></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button type="button" onclick="openGurujiWithHint()" class="tactile-btn bg-[#FFF3A3] px-4 py-3 text-sm font-display font-bold">
+                        🦉 <span id="btn-mcq-hint">गुरुजी से हिंट</span>
+                    </button>
+                    <button type="button" onclick="nextMcqQuestion()" id="btn-next-mcq" class="hidden tactile-btn flex-1 bg-[#4D96FF] text-white px-5 py-3 text-sm sm:text-base font-display font-bold">
+                        <span id="lbl-next-mcq">अगला सवाल 👉</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUBJECTIVE PRACTICE SCREEN -->
+        <section id="screen-subjective" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3.5 py-2 text-sm font-display font-bold">
+                    ⬅️ <span id="lbl-back-home">होम</span>
+                </button>
+                <div id="subj-header-badge" class="bg-[#06D6A0] border-2 border-[#2B2D42] rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-display font-bold">
+                    ✍️ Subjective Practice
+                </div>
+            </div>
+            <div id="subjective-container" class="space-y-4"></div>
+        </section>
+
+        <!-- ONLINE MATCH LOBBY SCREEN -->
+        <section id="screen-online-lobby" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3.5 py-2 text-sm font-display font-bold">
+                    ⬅️ <span id="lbl-back-home-2">होम</span>
+                </button>
+                <span class="bg-[#4D96FF] text-white border-2 border-[#2B2D42] rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-display font-bold">
+                    📱 Phone-as-Server Arena
+                </span>
+            </div>
+
+            <div class="tactile-card p-5 sm:p-6 space-y-5">
+                <div>
+                    <h2 id="online-lobby-title" class="font-display text-2xl font-bold text-[#2B2D42]">ऑनलाइन मैच रूम</h2>
+                    <p id="online-lobby-sub" class="text-xs sm:text-sm font-bold text-slate-600 mt-1">
+                        अपना फ़ोन होस्ट बनाएं (4-अंक का कोड) या दोस्त का कोड डालकर स्पीड मैच खेलें। सबसे तेज़ विजेता को शायरी ट्रॉफी फ़ोटो मिलेगी!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-[#FFF4D2] border-[2.5px] border-[#2B2D42] rounded-2xl p-4 space-y-3">
+                        <div class="font-display font-bold text-lg">🏠 Create Room (Host)</div>
+                        <div class="flex items-center justify-between bg-white border-2 border-[#2B2D42] rounded-xl px-3 py-2">
+                            <span class="text-xs font-extrabold text-slate-500">Room Code</span>
+                            <span id="host-room-code" class="font-display font-bold text-xl tracking-widest text-[#2B2D42]">4829</span>
+                        </div>
+                        <button type="button" onclick="regenerateRoomCode()" class="tactile-btn bg-white w-full py-2 text-xs font-display font-bold">
+                            🔄 नया कोड बनाएं
+                        </button>
+                    </div>
+
+                    <div class="bg-[#E5F0FF] border-[2.5px] border-[#2B2D42] rounded-2xl p-4 space-y-3">
+                        <div class="font-display font-bold text-lg">🔗 Join Room</div>
+                        <input id="join-room-input" type="text" maxlength="4" placeholder="4-Digit Code" class="w-full bg-white border-2 border-[#2B2D42] rounded-xl px-3 py-2 font-display font-bold text-center text-lg tracking-widest">
+                        <button type="button" onclick="applyJoinRoomCode()" class="tactile-btn bg-white w-full py-2 text-xs font-display font-bold">
+                            ✅ कोड जोड़ें
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-extrabold text-[#2B2D42]">खिलाड़ी का नाम (Player Name)</label>
+                    <input id="online-player-name" type="text" value="Rohan" maxlength="20" class="w-full bg-[#FFFDF7] border-[2.5px] border-[#2B2D42] rounded-xl px-3.5 py-2.5 font-bold text-sm">
+                </div>
+
+                <button type="button" onclick="startOnlineMatch()" class="tactile-btn w-full bg-[#06D6A0] py-3.5 text-base sm:text-lg font-display font-bold">
+                    🚀 Live Speed Match शुरू करें!
+                </button>
+            </div>
+        </section>
+
+        <!-- RESULT & SHAYARI TROPHY SCREEN -->
+        <section id="screen-result" class="hidden space-y-5">
+            <div class="tactile-card p-6 text-center space-y-5">
+                <div id="result-medal-icon" class="text-6xl">🥇</div>
+                <div>
+                    <h2 id="result-rank-title" class="font-display text-2xl sm:text-3xl font-bold text-[#2B2D42]">First Place!</h2>
+                    <p id="result-summary-text" class="text-xs sm:text-sm font-bold text-slate-600 mt-1"></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-[#FFF4D2] border-2 border-[#2B2D42] rounded-2xl p-3">
+                        <div class="text-[11px] font-black text-slate-600">SCORE</div>
+                        <div id="res-score" class="font-display text-2xl font-bold">0/50</div>
+                    </div>
+                    <div class="bg-[#D8F8F4] border-2 border-[#2B2D42] rounded-2xl p-3">
+                        <div class="text-[11px] font-black text-slate-600">ACCURACY</div>
+                        <div id="res-acc" class="font-display text-2xl font-bold">0%</div>
+                    </div>
+                    <div class="bg-[#E5F0FF] border-2 border-[#2B2D42] rounded-2xl p-3">
+                        <div class="text-[11px] font-black text-slate-600">XP</div>
+                        <div id="res-xp" class="font-display text-2xl font-bold">+0</div>
+                    </div>
+                </div>
+
+                <div class="sticky-note p-4 text-left space-y-1.5">
+                    <div id="res-weak-heading" class="font-display font-bold text-sm text-[#2B2D42]">📌 दोहराने योग्य विषय:</div>
+                    <ul id="res-weak-list" class="text-xs font-bold text-[#2B2D42] list-disc list-inside space-y-1"></ul>
+                </div>
+
+                <!-- Shayari Trophy Canvas Card -->
+                <div class="bg-[#FFFBF2] border-[2.5px] border-[#2B2D42] rounded-2xl p-4 space-y-3">
+                    <div id="trophy-card-heading" class="font-display font-bold text-base text-[#2B2D42]">
+                        🏅 Winner Shayari Trophy Photo Card
+                    </div>
+                    <canvas id="trophy-canvas" width="900" height="540" class="w-full rounded-xl border-2 border-[#2B2D42] bg-[#1E293B]"></canvas>
+                    <button type="button" onclick="downloadTrophyPhoto()" class="tactile-btn w-full bg-[#FFD166] py-3 text-sm sm:text-base font-display font-bold">
+                        📥 <span id="lbl-download-trophy">शायरी ट्रॉफी फ़ोटो डाउनलोड करें (PNG)</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" onclick="start50Match()" class="tactile-btn flex-1 bg-[#06D6A0] py-3 text-base font-display font-bold">
+                        🔄 नया 50-सवाल मैच
+                    </button>
+                    <button type="button" onclick="goHome()" class="tactile-btn flex-1 bg-white py-3 text-base font-display font-bold">
+                        🏠 होम पर जाएं
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-[#2B2D42]/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="tactile-card w-full max-w-md p-5 sm:p-6 space-y-5 bg-[#FFFBF2]">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-settings-title" class="font-display text-xl font-bold text-[#2B2D42]">⚙️ सेटिंग्स (Board & Language)</h3>
+                <button type="button" onclick="closeSettingsModal()" class="tactile-btn bg-[#FF6B6B] text-white w-9 h-9 font-bold">✕</button>
+            </div>
+
+            <div class="space-y-2">
+                <div id="modal-lang-label" class="text-xs font-extrabold uppercase text-slate-600">भाषा / Language</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="setLanguage('hi')" id="lang-btn-hi" class="tactile-btn py-2.5 font-display font-bold text-sm bg-[#FFD166]">हिंदी (Hindi)</button>
+                    <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">English</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div id="modal-board-label" class="text-xs font-extrabold uppercase text-slate-600">शिक्षा बोर्ड / Board</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="setBoard('JAC')" id="board-btn-JAC" class="tactile-btn py-2.5 font-display font-bold text-sm bg-[#06D6A0]">JAC Board</button>
+                    <button type="button" onclick="setBoard('CBSE')" id="board-btn-CBSE" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">CBSE Board</button>
+                    <button type="button" onclick="setBoard('BSEB')" id="board-btn-BSEB" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">BSEB Board</button>
+                    <button type="button" onclick="setBoard('UP')" id="board-btn-UP" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">UP Board</button>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeSettingsModal()" class="tactile-btn w-full bg-[#4D96FF] text-white py-3 font-display font-bold text-base">
+                ✅ <span id="lbl-save-settings">सेव करें</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- GURUJI FAB & 3-TAB DRAWER (NO FREE-TEXT INPUT) -->
+    <button type="button" id="guruji-fab" class="tactile-btn bg-[#FFD166] rounded-full px-3.5 py-2.5 flex items-center gap-2 animate-float-owl" aria-label="Open Guruji" aria-expanded="false" aria-controls="guruji-drawer">
+        <span class="text-2xl leading-none">🦉</span>
+        <span id="guruji-fab-text" class="font-display font-bold text-sm text-[#2B2D42]">गुरुजी</span>
+    </button>
+
+    <aside id="guruji-drawer" class="hidden" role="dialog" aria-label="Guruji Study Assistant">
+        <div class="bg-[#FFD166] border-b-[3px] border-[#2B2D42] px-4 py-3 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🦉</span>
+                <div class="leading-tight">
+                    <div id="guruji-title" class="font-display font-bold text-base text-[#2B2D42]">गुरुजी (Guruji)</div>
+                    <div id="guruji-sub" class="text-[11px] font-bold text-[#2B2D42]/80">प्रश्न व हिंट • सूत्र • नोट्स</div>
+                </div>
+            </div>
+            <button type="button" id="guruji-close-btn" class="tactile-btn bg-[#FF6B6B] text-white w-8 h-8 font-bold text-xs" aria-label="Close Guruji">✕</button>
+        </div>
+
+        <div class="grid grid-cols-3 border-b-[3px] border-[#2B2D42] bg-white text-xs font-display font-bold shrink-0">
+            <button type="button" id="gtab-hints" onclick="switchGurujiTab('hints')" class="py-2.5 bg-[#FFF3A3] border-r-2 border-[#2B2D42]">💡 प्रश्न व हिंट</button>
+            <button type="button" id="gtab-formulas" onclick="switchGurujiTab('formulas')" class="py-2.5 border-r-2 border-[#2B2D42]">📐 सूत्र</button>
+            <button type="button" id="gtab-notes" onclick="switchGurujiTab('notes')" class="py-2.5">📘 नोट्स</button>
+        </div>
+
+        <!-- Tab 1: Questions & Hints -->
+        <div id="gpanel-hints" class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs font-bold">
+            <div id="guruji-active-hint-card" class="sticky-note p-3 space-y-1">
+                <div id="guruji-active-hint-title" class="font-display font-bold text-sm text-[#2B2D42]">🎯 चालू सवाल का हिंट</div>
+                <p id="guruji-active-hint-body" class="text-[#2B2D42]">कोई मैच शुरू करें या नीचे के प्रश्न बैंक से हिंट देखें।</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="setGurujiFilter('all')" id="gfilt-all" class="px-2.5 py-1 rounded-full border-2 border-[#2B2D42] bg-[#FFD166] text-[11px] font-bold">All</button>
+                <button type="button" onclick="setGurujiFilter('science')" id="gfilt-science" class="px-2.5 py-1 rounded-full border-2 border-[#2B2D42] bg-white text-[11px] font-bold">Science</button>
+                <button type="button" onclick="setGurujiFilter('maths')" id="gfilt-maths" class="px-2.5 py-1 rounded-full border-2 border-[#2B2D42] bg-white text-[11px] font-bold">Maths</button>
+                <button type="button" onclick="setGurujiFilter('sst')" id="gfilt-sst" class="px-2.5 py-1 rounded-full border-2 border-[#2B2D42] bg-white text-[11px] font-bold">SST</button>
+            </div>
+
+            <div id="guruji-qbank-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Tab 2: Formulas -->
+        <div id="gpanel-formulas" class="hidden p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs font-bold">
+            <div id="guruji-formula-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Tab 3: Concept Notes -->
+        <div id="gpanel-notes" class="hidden p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs font-bold">
+            <div id="guruji-notes-list" class="space-y-2"></div>
+        </div>
+    </aside>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[10000] bg-[#2B2D42] text-white border-2 border-[#FFD166] rounded-full px-4 py-2 text-xs sm:text-sm font-extrabold shadow-lg"></div>
+
+    <script>
+        const CLASSES = ['Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
+        const SUBJECTS = [
+            { id: 'science', icon: '🔬', hi: 'विज्ञान', en: 'Science' },
+            { id: 'maths', icon: '📐', hi: 'गणित', en: 'Maths' },
+            { id: 'sst', icon: '🌍', hi: 'सामाजिक', en: 'Social Sci' },
+            { id: 'hindi_eng', icon: '📘', hi: 'भाषा', en: 'Hindi/Eng' }
+        ];
+
+        const BOARD_FACTS = {
+            JAC: {
+                hi: { q: 'झारखंड अधिविद्य परिषद (JAC) का मुख्यालय कहाँ स्थित है?', opts: ['रांची', 'धनबाद', 'जमशेदपुर', 'दुमका'], ans: 0, why: 'JAC (Jharkhand Academic Council) का मुख्य कार्यालय रांची में है।', trick: 'Jharkhand की राजधानी रांची = JAC का घर।' },
+                en: { q: 'Where is the headquarters of JAC Board located?', opts: ['Ranchi', 'Dhanbad', 'Jamshedpur', 'Dumka'], ans: 0, why: 'JAC headquarters is in Ranchi, Jharkhand.', trick: 'Capital Ranchi = JAC HQ.' }
+            },
+            CBSE: {
+                hi: { q: 'CBSE में NCERT पुस्तकों का उपयोग मुख्य रूप से किस लिए होता है?', opts: ['पाठ्यक्रम व परीक्षा', 'केवल खेल', 'बैंक भर्ती', 'रेलवे'], ans: 0, why: 'CBSE बोर्ड परीक्षाएं NCERT पाठ्यक्रम पर आधारित होती हैं।', trick: 'CBSE = NCERT Foundation.' },
+                en: { q: 'CBSE board exams primarily follow which books?', opts: ['NCERT Textbooks', 'Sports Guides', 'Bank Manuals', 'Atlas Only'], ans: 0, why: 'CBSE curriculum is centered around NCERT books.', trick: 'CBSE + NCERT.' }
+            },
+            BSEB: {
+                hi: { q: 'बिहार विद्यालय परीक्षा समिति (BSEB) का मुख्य कार्यालय कहाँ है?', opts: ['पटना', 'गया', 'भागलपुर', 'मुजफ्फरपुर'], ans: 0, why: 'BSEB का मुख्यालय पटना में स्थित है।', trick: 'Bihar राजधानी पटना = BSEB।' },
+                en: { q: 'Where is Bihar School Examination Board (BSEB) headquartered?', opts: ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur'], ans: 0, why: 'BSEB headquarters is located in Patna.', trick: 'Patna = BSEB.' }
+            },
+            UP: {
+                hi: { q: 'यूपी बोर्ड (UPMSP) की स्थापना किस वर्ष हुई थी?', opts: ['1921', '1950', '1975', '1990'], ans: 0, why: 'उत्तर प्रदेश माध्यमिक शिक्षा परिषद की स्थापना 1921 में हुई थी।', trick: '1921 याद रखें।' },
+                en: { q: 'In which year was UP Board (UPMSP) established?', opts: ['1921', '1950', '1975', '1990'], ans: 0, why: 'UPMSP was established in 1921.', trick: '1921.' }
+            }
+        };
+
+        const BASE_MCQ_BANK = {
+            science: [
+                { topic: 'Ohm Law', hi: { q: 'ओम के नियम के अनुसार V, I और R में सही संबंध क्या है?', opts: ['V = I/R', 'V = I × R', 'I = V × R', 'R = I/V'], ans: 1, why: 'विभवांतर V धारा I और प्रतिरोध R के गुणनफल के बराबर होता है।', trick: 'VIR याद रखो: V = I × R।' }, en: { q: 'According to Ohm’s Law, what is the relation between V, I and R?', opts: ['V = I/R', 'V = I × R', 'I = V × R', 'R = I/V'], ans: 1, why: 'Voltage equals current times resistance.', trick: 'Remember VIR.' } },
+                { topic: 'Acid & Base', hi: { q: 'नीले लिटमस पत्र को लाल कौन करता है?', opts: ['क्षार', 'अम्ल', 'जल', 'लवण'], ans: 1, why: 'अम्ल (Acid) नीले लिटमस को लाल कर देता है।', trick: 'अम्ल = लाल।' }, en: { q: 'What turns blue litmus paper red?', opts: ['Base', 'Acid', 'Water', 'Salt'], ans: 1, why: 'Acids turn blue litmus red.', trick: 'Acid -> Red.' } },
+                { topic: 'Photosynthesis', hi: { q: 'प्रकाश संश्लेषण में पौधे कौन-सी गैस छोड़ते हैं?', opts: ['CO2', 'O2', 'N2', 'H2'], ans: 1, why: 'पौधे सूर्य के प्रकाश में ऑक्सीजन (O2) मुक्त करते हैं।', trick: 'पौधे = O2।' }, en: { q: 'Which gas is released during photosynthesis?', opts: ['CO2', 'O2', 'N2', 'H2'], ans: 1, why: 'Plants release oxygen during photosynthesis.', trick: 'Photosynthesis -> O2.' } },
+                { topic: 'Cell', hi: { q: 'कोशिका का पावरहाउस किसे कहा जाता है?', opts: ['राइबोसोम', 'माइटोकॉन्ड्रिया', 'लाइसोसोम', 'रिक्तिका'], ans: 1, why: 'माइटोकॉन्ड्रिया ATP के रूप में ऊर्जा बनाता है।', trick: 'Mitochondria = Energy.' }, en: { q: 'Which organelle is known as the powerhouse of the cell?', opts: ['Ribosome', 'Mitochondria', 'Lysosome', 'Vacuole'], ans: 1, why: 'Mitochondria generates ATP energy.', trick: 'Mitochondria = Power.' } },
+                { topic: 'Optics', hi: { q: 'अवतल दर्पण का उपयोग कहाँ होता है?', opts: ['हेडलाइट', 'पीछे देखने का शीशा', 'सौर कुकर नहीं', 'कोई नहीं'], ans: 0, why: 'अवतल दर्पण प्रकाश को केंद्रित करता है, इसलिए टॉर्च/हेडलाइट में लगता है।', trick: 'Concave = Focus.' }, en: { q: 'Where is a concave mirror commonly used?', opts: ['Headlights', 'Rear-view mirror', 'None', 'Fiber cable'], ans: 0, why: 'Concave mirrors converge light beams.', trick: 'Concave -> Converge.' } },
+                { topic: 'Chemistry', hi: { q: 'जल का रासायनिक सूत्र क्या है?', opts: ['H2O', 'CO2', 'NaCl', 'O3'], ans: 0, why: 'जल के एक अणु में हाइड्रोजन के 2 और ऑक्सीजन का 1 परमाणु होता है।', trick: 'H2O.' }, en: { q: 'What is the chemical formula of water?', opts: ['H2O', 'CO2', 'NaCl', 'O3'], ans: 0, why: 'Water consists of two hydrogen atoms and one oxygen atom.', trick: 'H2O.' } },
+                { topic: 'Motion', hi: { q: 'वेग में परिवर्तन की दर को क्या कहते हैं?', opts: ['चाल', 'त्वरण', 'दूरी', 'द्रव्यमान'], ans: 1, why: 'समय के साथ वेग में परिवर्तन त्वरण (Acceleration) कहलाता है।', trick: 'a = (v-u)/t.' }, en: { q: 'Rate of change of velocity is called?', opts: ['Speed', 'Acceleration', 'Distance', 'Mass'], ans: 1, why: 'Acceleration is change in velocity per unit time.', trick: 'a = (v-u)/t.' } },
+                { topic: 'Metals', hi: { q: 'विद्युत का सबसे अच्छा चालक धातु कौन-सा है?', opts: ['लोहा', 'चांदी', 'तांबा', 'सीसा'], ans: 1, why: 'चांदी (Silver) का प्रतिरोध सबसे कम होता है।', trick: 'Silver = Best conductor.' }, en: { q: 'Which metal is the best conductor of electricity?', opts: ['Iron', 'Silver', 'Copper', 'Lead'], ans: 1, why: 'Silver has the lowest electrical resistivity.', trick: 'Silver leads.' } }
+            ],
+            maths: [
+                { topic: 'Trigonometry', hi: { q: 'sin 30° का मान कितना होता है?', opts: ['1', '1/2', '√3/2', '0'], ans: 1, why: 'त्रिकोणमिति सारणी में sin 30° = 1/2 होता है।', trick: 'sin 30° = 0.5.' }, en: { q: 'What is the value of sin 30°?', opts: ['1', '1/2', '√3/2', '0'], ans: 1, why: 'By standard trigonometric table, sin 30° is 1/2.', trick: 'sin 30° = 0.5.' } },
+                { topic: 'Algebra', hi: { q: 'द्विघात समीकरण ax² + bx + c = 0 का विविक्तकर (D) क्या है?', opts: ['b² + 4ac', 'b² - 4ac', '4ac - b²', 'b - 4ac'], ans: 1, why: 'D = b² - 4ac मूलों की प्रकृति बताता है।', trick: 'b² - 4ac.' }, en: { q: 'Discriminant D of ax² + bx + c = 0 is?', opts: ['b² + 4ac', 'b² - 4ac', '4ac - b²', 'b - 4ac'], ans: 1, why: 'Discriminant formula is b² - 4ac.', trick: 'b² - 4ac.' } },
+                { topic: 'Geometry', hi: { q: 'त्रिभुज के तीनों कोणों का योग कितना होता है?', opts: ['90°', '180°', '270°', '360°'], ans: 1, why: 'किसी भी समतल त्रिभुज के अंतःकोणों का योग 180° होता है।', trick: 'Triangle = 180°.' }, en: { q: 'Sum of angles in a triangle is?', opts: ['90°', '180°', '270°', '360°'], ans: 1, why: 'Interior angles of a triangle always sum to 180°.', trick: '180°.' } },
+                { topic: 'Mensuration', hi: { q: 'वृत्त का क्षेत्रफल का सूत्र क्या है?', opts: ['2πr', 'πr²', 'πd', '2πr²'], ans: 1, why: 'त्रिज्या r वाले वृत्त का क्षेत्रफल πr² होता है।', trick: 'Area = πr².' }, en: { q: 'Formula for area of a circle is?', opts: ['2πr', 'πr²', 'πd', '2πr²'], ans: 1, why: 'Area of circle of radius r is πr².', trick: 'πr².' } },
+                { topic: 'Number System', hi: { q: 'सबसे छोटी अभाज्य संख्या कौन-सी है?', opts: ['1', '2', '3', '5'], ans: 1, why: '2 एकमात्र सम अभाज्य संख्या है।', trick: '2 is prime.' }, en: { q: 'What is the smallest prime number?', opts: ['1', '2', '3', '5'], ans: 1, why: '2 is the smallest and only even prime number.', trick: '2.' } },
+                { topic: 'Coordinate', hi: { q: 'मूल बिंदु के निर्देशांक क्या होते हैं?', opts: ['(1,1)', '(0,0)', '(0,1)', '(1,0)'], ans: 1, why: 'X और Y अक्ष जहाँ मिलते हैं वह (0,0) होता है।', trick: 'Origin = (0,0).' }, en: { q: 'Coordinates of the origin are?', opts: ['(1,1)', '(0,0)', '(0,1)', '(1,0)'], ans: 1, why: 'The origin is (0,0).', trick: '(0,0).' } }
+            ],
+            sst: [
+                { topic: 'History', hi: { q: 'जलियांवाला बाग हत्याकांड किस वर्ष हुआ था?', opts: ['1917', '1919', '1922', '1930'], ans: 1, why: '13 अप्रैल 1919 को अमृतसर में यह घटना हुई थी।', trick: '1919.' }, en: { q: 'In which year did Jallianwala Bagh massacre occur?', opts: ['1917', '1919', '1922', '1930'], ans: 1, why: 'It occurred on 13 April 1919 in Amritsar.', trick: '1919.' } },
+                { topic: 'Geography', hi: { q: 'काली मिट्टी किस फसल के लिए सबसे उपयुक्त है?', opts: ['कपास', 'चाय', 'जूट', 'सरसों'], ans: 0, why: 'काली मिट्टी (रेगुर) कपास की खेती के लिए प्रसिद्ध है।', trick: 'काली मिट्टी = कपास।' }, en: { q: 'Black soil is best suited for which crop?', opts: ['Cotton', 'Tea', 'Jute', 'Mustard'], ans: 0, why: 'Black soil retains moisture well for cotton.', trick: 'Black soil = Cotton.' } },
+                { topic: 'Civics', hi: { q: 'भारत का संविधान कब लागू हुआ था?', opts: ['15 अगस्त 1947', '26 जनवरी 1950', '2 अक्टूबर 1948', '26 नवंबर 1949'], ans: 1, why: '26 जनवरी 1950 को भारतीय संविधान लागू हुआ।', trick: 'गणतंत्र दिवस = 1950.' }, en: { q: 'When did the Constitution of India come into effect?', opts: ['15 Aug 1947', '26 Jan 1950', '2 Oct 1948', '26 Nov 1949'], ans: 1, why: 'It came into force on 26 January 1950.', trick: '26 Jan 1950.' } }
+            ],
+            hindi_eng: [
+                { topic: 'Grammar', hi: { q: '“राजपुत्र” में कौन-सा समास है?', opts: ['द्विगु', 'तत्पुरुष', 'द्वंद्व', 'अव्ययीभाव'], ans: 1, why: 'राजा का पुत्र = तत्पुरुष समास।', trick: 'कारक चिह्न = तत्पुरुष।' }, en: { q: 'Choose the correct verb: "She ___ to school daily."', opts: ['go', 'goes', 'going', 'gone'], ans: 1, why: 'Singular third-person subject takes -es in simple present.', trick: 'She -> goes.' } },
+                { topic: 'Literature', hi: { q: '“गोदान” किस प्रसिद्ध लेखक की रचना है?', opts: ['प्रेमचंद', 'दिनकर', 'निराला', 'महादेवी'], ans: 0, why: 'गोदान मुंशी प्रेमचंद का प्रसिद्ध उपन्यास है।', trick: 'प्रेमचंद = गोदान।' }, en: { q: 'Who wrote "A Letter to God"?', opts: ['G.L. Fuentes', 'R.K. Narayan', 'Ruskin Bond', 'Rabindranath Tagore'], ans: 0, why: 'G.L. Fuentes is the author of A Letter to God.', trick: 'Fuentes.' } }
+            ]
+        };
+
+        const SUBJECTIVE_BANK = {
+            science: [
+                { qHi: 'अवतल दर्पण के तीन उपयोग लिखिए।', qEn: 'Write three uses of a concave mirror.', aHi: '1. टॉर्च व वाहनों की हेडलाइट में।\n2. दाढ़ी बनाने (शेविंग) के दर्पण में।\n3. दंत चिकित्सक द्वारा दांत देखने में।', aEn: '1. Torches & headlights.\n2. Shaving mirrors.\n3. Dentist inspection mirrors.' },
+                { qHi: 'संतुलित रासायनिक समीकरण क्या है?', qEn: 'What is a balanced chemical equation?', aHi: 'जिस समीकरण में अभिकारक और उत्पाद दोनों ओर प्रत्येक तत्व के परमाणुओं की संख्या समान हो।', aEn: 'An equation with equal numbers of atoms of each element on both sides.' }
+            ],
+            maths: [
+                { qHi: 'यूक्लिड विभाजन एल्गोरिथ्म से 135 और 225 का HCF निकालें।', qEn: 'Find HCF of 135 and 225 using Euclid’s division algorithm.', aHi: '225 = 135×1 + 90; 135 = 90×1 + 45; 90 = 45×2 + 0 => HCF = 45.', aEn: '225 = 135×1 + 90; 135 = 90×1 + 45; 90 = 45×2 + 0 => HCF = 45.' }
+            ],
+            sst: [
+                { qHi: 'असहयोग आंदोलन वापस लेने के कारण लिखिए।', qEn: 'State why the Non-Cooperation Movement was withdrawn.', aHi: 'फरवरी 1922 में चौरी-चौरा की हिंसक घटना के बाद गांधीजी ने आंदोलन स्थगित किया।', aEn: 'Gandhiji withdrew it after the Chauri-Chaura incident in February 1922.' }
+            ],
+            hindi_eng: [
+                { qHi: 'मातृभूमि की रक्षा के लिए छात्र क्या कर सकते हैं?', qEn: 'Why did Lencho call post office staff a bunch of crooks?', aHi: 'अनुशासन, ईमानदारी, पर्यावरण संरक्षण और शिक्षा से राष्ट्र मजबूत होता है।', aEn: 'He received 70 pesos instead of 100 and suspected theft.' }
+            ]
+        };
+
+        const FORMULAS = [
+            { subject: 'maths', title: 'Quadratic Discriminant', formula: 'D = b² - 4ac' },
+            { subject: 'maths', title: 'Circle Area / Circumference', formula: 'A = πr² , C = 2πr' },
+            { subject: 'maths', title: 'Pythagoras Theorem', formula: 'H² = P² + B²' },
+            { subject: 'physics', title: 'Ohm’s Law', formula: 'V = I × R' },
+            { subject: 'physics', title: 'Electric Power', formula: 'P = V × I = I²R' },
+            { subject: 'physics', title: 'Mirror Formula', formula: '1/f = 1/v + 1/u' },
+            { subject: 'chemistry', title: 'Photosynthesis', formula: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂' },
+            { subject: 'chemistry', title: 'Neutralization', formula: 'Acid + Base → Salt + Water' }
+        ];
+
+        const CONCEPT_NOTES = [
+            { hi: 'अम्ल स्वाद में खट्टे होते हैं और नीले लिटमस को लाल करते हैं।', en: 'Acids taste sour and turn blue litmus red.' },
+            { hi: 'त्रिकोणमिति में sin²θ + cos²θ = 1 हमेशा सत्य है।', en: 'In trigonometry, sin²θ + cos²θ = 1 always holds.' },
+            { hi: '40+ सही पर 🥇 First, 30–39 पर 🥈 Second, 25–29 पर 🥉 Third मेडल।', en: '40+ 🥇 First, 30–39 🥈 Second, 25–29 🥉 Third.' }
+        ];
+
+        const SHAYARI_QUOTES = {
+            hi: '“मेहनत के पसीने से जो अपनी तकदीर लिखते हैं,\nबोर्ड के हर इम्तिहान में वही तस्वीर लिखते हैं!” 🔥',
+            en: '“Those who write their fate with hard work and grit,\nTurn every board exam into a victory hit!” 🔥'
+        };
+
+        const state = {
+            lang: 'hi',
+            board: 'JAC',
+            className: 'Class 10',
+            subject: 'science',
+            xp: 0,
+            streak: 0,
+            hearts: 5,
+            questions: [],
+            qIndex: 0,
+            answered: false,
+            correctCount: 0,
+            wrongTopics: [],
+            isOnline: false,
+            roomCode: '4829',
+            playerName: 'Rohan',
+            matchStartTime: 0,
+            rivals: [],
+            gurujiOpen: false,
+            gurujiTab: 'hints',
+            gurujiFilter: 'all'
+        };
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function showScreen(name) {
+            ['home', 'mcq', 'subjective', 'online-lobby', 'result'].forEach(s => {
+                document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            state.isOnline = false;
+            showScreen('home');
+            renderHomeSelectors();
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            syncSettingsButtons();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function setLanguage(lang) {
+            state.lang = lang;
+            document.documentElement.lang = lang;
+            applyLanguageUI();
+            syncSettingsButtons();
+            if (!document.getElementById('screen-mcq').classList.contains('hidden') && state.questions.length) {
+                renderMcqQuestion();
+            }
+            if (!document.getElementById('screen-subjective').classList.contains('hidden')) {
+                openSubjectiveScreen();
+            }
+            renderGurujiBank();
+            renderGurujiNotes();
+        }
+
+        function setBoard(board) {
+            state.board = board;
+            applyLanguageUI();
+            syncSettingsButtons();
+            showToast(state.lang === 'hi' ? `${board} बोर्ड चुना गया` : `${board} Board selected`);
+        }
+
+        function syncSettingsButtons() {
+            document.getElementById('lang-btn-hi').className = 'tactile-btn py-2.5 font-display font-bold text-sm ' + (state.lang === 'hi' ? 'bg-[#FFD166]' : 'bg-white');
+            document.getElementById('lang-btn-en').className = 'tactile-btn py-2.5 font-display font-bold text-sm ' + (state.lang === 'en' ? 'bg-[#FFD166]' : 'bg-white');
+            ['JAC', 'CBSE', 'BSEB', 'UP'].forEach(b => {
+                document.getElementById('board-btn-' + b).className = 'tactile-btn py-2.5 font-display font-bold text-sm ' + (state.board === b ? 'bg-[#06D6A0]' : 'bg-white');
+            });
+        }
+
+        function applyLanguageUI() {
+            const hi = state.lang === 'hi';
+            document.getElementById('hud-board-label').textContent = `${state.board} Board • ${hi ? 'हिंदी' : 'English'}`;
+            document.getElementById('lbl-settings').textContent = hi ? 'सेटिंग्स' : 'Settings';
+            document.getElementById('hero-badge').textContent = `${state.board} Board • ${hi ? 'टॉपर एरिना' : 'Topper Arena'}`;
+            document.getElementById('hero-title').textContent = hi ? 'आज क्या पक्का करना है?' : 'What are we mastering today?';
+            document.getElementById('hero-subtitle').textContent = hi
+                ? '50 सवालों का मैच, मेडल पोडियम, ऑनलाइन रूम और गुरुजी की मदद!'
+                : '50-MCQ match, medal podium, online room & Guruji assistant!';
+            document.getElementById('lbl-board-lang-chip').textContent = hi ? 'बोर्ड / भाषा' : 'Board / Lang';
+            document.getElementById('lbl-select-class').textContent = hi ? '🏫 अपनी क्लास चुनें' : '🏫 Select Class';
+            document.getElementById('lbl-select-subject').textContent = hi ? '📖 विषय चुनें' : '📖 Select Subject';
+            document.getElementById('mode-50-title').textContent = hi ? '50-सवाल मैच' : '50-MCQ Match';
+            document.getElementById('mode-50-desc').textContent = '40+ 🥇 • 30+ 🥈 • 25+ 🥉';
+            document.getElementById('mode-subj-title').textContent = hi ? 'सब्जेक्टिव अभ्यास' : 'Subjective Practice';
+            document.getElementById('mode-subj-desc').textContent = hi ? 'नोटबुक में लिखो व मॉडल उत्तर देखो' : 'Write in notebook & view model answers';
+            document.getElementById('mode-online-title').textContent = hi ? 'ऑनलाइन मैच' : 'Online Match';
+            document.getElementById('mode-online-desc').textContent = hi ? 'फ़ोन-सर्वर रूम कोड व शायरी ट्रॉफी' : 'Phone-server room code & Shayari trophy';
+            document.getElementById('guruji-fab-text').textContent = hi ? 'गुरुजी' : 'Guruji';
+            document.getElementById('guruji-title').textContent = hi ? 'गुरुजी (Guruji)' : 'Guruji';
+            document.getElementById('guruji-sub').textContent = hi ? 'प्रश्न व हिंट • सूत्र • नोट्स' : 'Q&A Hints • Formulas • Notes';
+            document.getElementById('gtab-hints').textContent = hi ? '💡 प्रश्न व हिंट' : '💡 Hints';
+            document.getElementById('gtab-formulas').textContent = hi ? '📐 सूत्र' : '📐 Formulas';
+            document.getElementById('gtab-notes').textContent = hi ? '📘 नोट्स' : '📘 Notes';
+            document.getElementById('lbl-save-settings').textContent = hi ? 'सेव करें' : 'Save';
+            renderHomeSelectors();
+            updateHud();
+        }
+
+        function updateHud() {
+            document.getElementById('hud-xp').textContent = state.xp;
+            document.getElementById('hud-streak').textContent = state.streak;
+        }
+
+        function renderHomeSelectors() {
+            const hi = state.lang === 'hi';
+            document.getElementById('class-pills').innerHTML = CLASSES.map(cls => {
+                const active = cls === state.className;
+                return `<button type="button" onclick="state.className='${cls}';renderHomeSelectors();" class="tactile-btn shrink-0 px-4 py-2 text-xs sm:text-sm font-display font-bold ${active ? 'bg-[#4D96FF] text-white' : 'bg-white'}">${cls}</button>`;
+            }).join('');
+
+            document.getElementById('subject-pills').innerHTML = SUBJECTS.map(s => {
+                const active = s.id === state.subject;
+                return `<button type="button" onclick="state.subject='${s.id}';renderHomeSelectors();" class="tactile-btn p-3 text-left flex items-center gap-2 ${active ? 'bg-[#FFD166]' : 'bg-white'}">
+                    <span class="text-xl">${s.icon}</span>
+                    <span class="font-display font-bold text-xs sm:text-sm">${hi ? s.hi : s.en}</span>
+                </button>`;
+            }).join('');
+        }
+
+        // Build non-repeating 50-question pool
+        function build50QuestionPool() {
+            const pool = [];
+            const subjectsOrder = [state.subject, 'science', 'maths', 'sst', 'hindi_eng'];
+            const boardFact = BOARD_FACTS[state.board] || BOARD_FACTS.JAC;
+            pool.push({
+                subject: state.subject,
+                topic: `${state.board} GK`,
+                hi: boardFact.hi,
+                en: boardFact.en
+            });
+
+            for (const sub of subjectsOrder) {
+                const bank = BASE_MCQ_BANK[sub] || [];
+                for (const item of bank) {
+                    pool.push({ subject: sub, ...item });
+                }
+            }
+
+            // Generate board-aligned variations so we always reach exactly 50 unique questions
+            let counter = 1;
+            while (pool.length < 50) {
+                const base = BASE_MCQ_BANK.maths[counter % BASE_MCQ_BANK.maths.length];
+                const n = counter + 1;
+                pool.push({
+                    subject: 'maths',
+                    topic: `Practice #${n}`,
+                    hi: {
+                        q: `[${state.board} ${state.className}] यदि x = ${n} हो, तो (x + 2) का मान क्या होगा?`,
+                        opts: [`${n + 2}`, `${n + 1}`, `${n}`, `${n + 3}`],
+                        ans: 0,
+                        why: `x का मान ${n} रखने पर ${n} + 2 = ${n + 2} होता है।`,
+                        trick: 'सीधा मान जोड़ें।'
+                    },
+                    en: {
+                        q: `[${state.board} ${state.className}] If x = ${n}, what is the value of (x + 2)?`,
+                        opts: [`${n + 2}`, `${n + 1}`, `${n}`, `${n + 3}`],
+                        ans: 0,
+                        why: `Substituting x = ${n} gives ${n + 2}.`,
+                        trick: 'Add 2 directly.'
+                    }
+                });
+                counter++;
+            }
+
+            // Shuffle
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool.slice(0, 50);
+        }
+
+        function start50Match() {
+            state.isOnline = false;
+            state.questions = build50QuestionPool();
+            state.qIndex = 0;
+            state.answered = false;
+            state.correctCount = 0;
+            state.hearts = 5;
+            state.wrongTopics = [];
+            state.matchStartTime = Date.now();
+            document.getElementById('online-live-strip').classList.add('hidden');
+            showScreen('mcq');
+            renderMcqQuestion();
+        }
+
+        function renderMcqQuestion() {
+            const hi = state.lang === 'hi';
+            const qObj = state.questions[state.qIndex];
+            const content = hi ? qObj.hi : qObj.en;
+            state.answered = false;
+
+            const pct = Math.round(((state.qIndex + 1) / 50) * 100);
+            document.getElementById('mcq-progress-bar').style.width = pct + '%';
+            document.getElementById('mcq-counter').textContent = hi
+                ? `सवाल ${state.qIndex + 1} / 50`
+                : `Q ${state.qIndex + 1} / 50`;
+            document.getElementById('mcq-meta-badge').textContent = `${state.board} • ${state.className} • ${qObj.topic}`;
+            document.getElementById('mcq-score-badge').textContent = hi
+                ? `सही: ${state.correctCount} | ❤️ ${state.hearts}`
+                : `Correct: ${state.correctCount} | ❤️ ${state.hearts}`;
+            document.getElementById('mcq-question-text').textContent = content.q;
+
+            document.getElementById('mcq-correct-box').classList.add('hidden');
+            document.getElementById('mcq-wrong-box').classList.add('hidden');
+            document.getElementById('btn-next-mcq').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('mcq-options').innerHTML = content.opts.map((opt, idx) => `
+                <button type="button" id="mcq-opt-${idx}" onclick="answerMcq(${idx})" class="tactile-btn bg-[#FFFDF7] p-3.5 text-left flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-[#FFD166] border-2 border-[#2B2D42] flex items-center justify-center font-display font-bold text-sm shrink-0">${letters[idx]}</span>
+                    <span class="font-bold text-sm sm:text-base">${opt}</span>
+                </button>
+            `).join('');
+
+            updateActiveGurujiHint();
+            if (state.isOnline) renderOnlineLeaderboard();
+        }
+
+        function answerMcq(idx) {
+            if (state.answered) return;
+            state.answered = true;
+            const hi = state.lang === 'hi';
+            const qObj = state.questions[state.qIndex];
+            const content = hi ? qObj.hi : qObj.en;
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById('mcq-opt-' + i).disabled = true;
+            }
+
+            const rightBtn = document.getElementById('mcq-opt-' + content.ans);
+            rightBtn.classList.remove('bg-[#FFFDF7]');
+            rightBtn.classList.add('bg-[#06D6A0]');
+
+            if (idx === content.ans) {
+                state.correctCount++;
+                state.streak++;
+                state.xp += 10;
+                document.getElementById('mcq-correct-title').textContent = hi ? 'एकदम सही! +10 XP' : 'Correct! +10 XP';
+                document.getElementById('mcq-correct-sub').textContent = hi ? 'बहुत बढ़िया, ऐसे ही आगे बढ़ो!' : 'Awesome job, keep going!';
+                document.getElementById('mcq-correct-box').classList.remove('hidden');
+                burstConfetti();
+            } else {
+                state.streak = 0;
+                state.hearts = Math.max(0, state.hearts - 1);
+                if (!state.wrongTopics.includes(qObj.topic)) state.wrongTopics.push(qObj.topic);
+                const wrongBtn = document.getElementById('mcq-opt-' + idx);
+                wrongBtn.classList.remove('bg-[#FFFDF7]');
+                wrongBtn.classList.add('bg-[#FF6B6B]', 'text-white');
+                document.getElementById('wrong-card-heading').textContent = hi ? 'रुको, कॉन्सेप्ट समझो!' : 'Pause & Understand!';
+                document.getElementById('wrong-card-why').textContent = content.why;
+                document.getElementById('wrong-card-trick').textContent = content.trick;
+                document.getElementById('mcq-wrong-box').classList.remove('hidden');
+            }
+
+            if (state.isOnline) {
+                state.rivals.forEach(r => {
+                    if (Math.random() < 0.65) r.score++;
+                });
+                renderOnlineLeaderboard();
+            }
+
+            updateHud();
+            document.getElementById('lbl-next-mcq').textContent = state.qIndex === state.questions.length - 1
+                ? (hi ? 'परिणाम देखें 🏆' : 'See Result 🏆')
+                : (hi ? 'अगला सवाल 👉' : 'Next Question 👉');
+            document.getElementById('btn-next-mcq').classList.remove('hidden');
+        }
+
+        function nextMcqQuestion() {
+            if (state.qIndex < state.questions.length - 1) {
+                state.qIndex++;
+                renderMcqQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        function showResultScreen() {
+            const hi = state.lang === 'hi';
+            const total = state.questions.length;
+            const score = state.correctCount;
+            const acc = Math.round((score / total) * 100);
+            const elapsedSec = Math.max(1, Math.round((Date.now() - state.matchStartTime) / 1000));
+
+            let medal = '📚';
+            let rankTitle = hi ? 'अभ्यास जारी रखें' : 'Keep Practicing';
+            if (score >= 40) {
+                medal = '🥇';
+                rankTitle = hi ? 'First Place (गोल्ड मेडल)' : 'First Place (Gold)';
+            } else if (score >= 30) {
+                medal = '🥈';
+                rankTitle = hi ? 'Second Place (सिल्वर मेडल)' : 'Second Place (Silver)';
+            } else if (score >= 25) {
+                medal = '🥉';
+                rankTitle = hi ? 'Third Place (ब्रॉन्ज़ मेडल)' : 'Third Place (Bronze)';
+            }
+
+            document.getElementById('result-medal-icon').textContent = medal;
+            document.getElementById('result-rank-title').textContent = rankTitle;
+            document.getElementById('result-summary-text').textContent = hi
+                ? `${state.board} • ${elapsedSec} सेकंड में मैच पूरा`
+                : `${state.board} • Finished in ${elapsedSec}s`;
+            document.getElementById('res-score').textContent = `${score}/${total}`;
+            document.getElementById('res-acc').textContent = `${acc}%`;
+            document.getElementById('res-xp').textContent = `+${score * 10}`;
+
+            const weakList = document.getElementById('res-weak-list');
+            weakList.innerHTML = state.wrongTopics.length
+                ? state.wrongTopics.map(t => `<li>${t}</li>`).join('')
+                : `<li>${hi ? 'कोई कमज़ोर विषय नहीं!' : 'No weak topics!'}</li>`;
+
+            drawShayariTrophyCanvas(medal, rankTitle, score, total, elapsedSec);
+            burstConfetti();
+            showScreen('result');
+        }
+
+        function drawShayariTrophyCanvas(medal, rankTitle, score, total, elapsedSec) {
+            const canvas = document.getElementById('trophy-canvas');
+            const ctx = canvas.getContext('2d');
+            const hi = state.lang === 'hi';
+
+            const grad = ctx.createLinearGradient(0, 0, 900, 540);
+            grad.addColorStop(0, '#1E293B');
+            grad.addColorStop(1, '#0F172A');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 900, 540);
+
+            ctx.strokeStyle = '#FFD166';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(22, 22, 856, 496);
+
+            ctx.fillStyle = '#FFD166';
+            ctx.font = 'bold 34px Fredoka, sans-serif';
+            ctx.fillText(`${medal} ${state.board} WINNER TROPHY`, 56, 86);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 26px Nunito, sans-serif';
+            ctx.fillText(`${state.playerName} • ${rankTitle} • ${score}/${total} (${elapsedSec}s)`, 56, 134);
+
+            const lines = (hi ? SHAYARI_QUOTES.hi : SHAYARI_QUOTES.en).split('\n');
+            ctx.fillStyle = '#06D6A0';
+            ctx.font = 'bold 32px "Noto Sans Devanagari", Nunito, sans-serif';
+            lines.forEach((line, i) => {
+                ctx.fillText(line, 56, 250 + i * 62);
+            });
+
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = 'bold 20px Nunito, sans-serif';
+            ctx.fillText(`PadhLe (पढ़ले) • Room #${state.roomCode}`, 56, 475);
+        }
+
+        function downloadTrophyPhoto() {
+            const canvas = document.getElementById('trophy-canvas');
+            const link = document.createElement('a');
+            link.download = `PadhLe_${state.board}_Winner_${state.roomCode}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast(state.lang === 'hi' ? 'शायरी ट्रॉफी फ़ोटो डाउनलोड हो गई!' : 'Trophy photo downloaded!');
+        }
+
+        // Subjective
+        function openSubjectiveScreen() {
+            const hi = state.lang === 'hi';
+            const list = SUBJECTIVE_BANK[state.subject] || SUBJECTIVE_BANK.science;
+            document.getElementById('subj-header-badge').textContent = `✍️ ${state.board} • ${state.className}`;
+            document.getElementById('subjective-container').innerHTML = list.map((item, idx) => `
+                <div class="tactile-card p-5 space-y-3">
+                    <div class="font-display font-bold text-lg text-[#2B2D42]">${hi ? item.qHi : item.qEn}</div>
+                    <textarea rows="3" placeholder="${hi ? 'यहाँ अपना उत्तर लिखें...' : 'Write your answer here...'}" class="notebook-lines w-full text-sm font-bold"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="toggleSubjAns(${idx})" class="tactile-btn bg-[#FFD166] px-4 py-2 text-xs sm:text-sm font-display font-bold">
+                            👀 ${hi ? 'मॉडल उत्तर देखें' : 'Show Model Answer'}
+                        </button>
+                        <button type="button" onclick="claimSubjXp()" class="tactile-btn bg-[#06D6A0] px-4 py-2 text-xs sm:text-sm font-display font-bold">
+                            ✅ +15 XP
+                        </button>
+                    </div>
+                    <div id="subj-ans-${idx}" class="hidden sticky-note p-3.5 text-xs sm:text-sm font-bold whitespace-pre-line">${hi ? item.aHi : item.aEn}</div>
+                </div>
+            `).join('');
+            showScreen('subjective');
+        }
+
+        function toggleSubjAns(idx) {
+            document.getElementById('subj-ans-' + idx).classList.toggle('hidden');
+        }
+
+        function claimSubjXp() {
+            state.xp += 15;
+            state.streak++;
+            updateHud();
+            burstConfetti();
+            showToast('+15 XP');
+        }
+
+        // Online Room Match
+        function openOnlineLobby() {
+            document.getElementById('host-room-code').textContent = state.roomCode;
+            showScreen('online-lobby');
+        }
+
+        function regenerateRoomCode() {
+            state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+            document.getElementById('host-room-code').textContent = state.roomCode;
+        }
+
+        function applyJoinRoomCode() {
+            const val = document.getElementById('join-room-input').value.trim();
+            if (val.length === 4) {
+                state.roomCode = val;
+                document.getElementById('host-room-code').textContent = val;
+                showToast(`Room #${val} joined`);
+            } else {
+                showToast('4-digit code required');
+            }
+        }
+
+        function startOnlineMatch() {
+            state.playerName = (document.getElementById('online-player-name').value || 'Student').trim();
+            state.rivals = [
+                { name: state.playerName + ' (You)', score: 0 },
+                { name: 'Aarav', score: 0 },
+                { name: 'Priya', score: 0 },
+                { name: 'Vikram', score: 0 }
+            ];
+            start50Match();
+            state.isOnline = true;
+            document.getElementById('online-live-strip').classList.remove('hidden');
+            renderOnlineLeaderboard();
+        }
+
+        function renderOnlineLeaderboard() {
+            state.rivals[0].name = state.playerName + ' (You)';
+            state.rivals[0].score = state.correctCount;
+            const sorted = [...state.rivals].sort((a, b) => b.score - a.score);
+            document.getElementById('online-leaderboard-rows').innerHTML = sorted.map((r, i) => `
+                <div class="bg-white border-2 border-[#2B2D42] rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                    <span>#${i + 1} ${r.name}</span>
+                    <span class="font-display font-bold">${r.score}</span>
+                </div>
+            `).join('');
+        }
+
+        // Guruji 3-Tab Assistant (NO free-text input)
+        function setGurujiOpen(open) {
+            state.gurujiOpen = Boolean(open);
+            const drawer = document.getElementById('guruji-drawer');
+            const fab = document.getElementById('guruji-fab');
+            drawer.classList.toggle('hidden', !state.gurujiOpen);
+            fab.setAttribute('aria-expanded', String(state.gurujiOpen));
+            if (state.gurujiOpen) {
+                updateActiveGurujiHint();
+                renderGurujiBank();
+                renderGurujiFormulas();
+                renderGurujiNotes();
+            }
+        }
+
+        function openGurujiWithHint() {
+            setGurujiOpen(true);
+            switchGurujiTab('hints');
+        }
+
+        function switchGurujiTab(tab) {
+            state.gurujiTab = tab;
+            ['hints', 'formulas', 'notes'].forEach(t => {
+                document.getElementById('gpanel-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('gtab-' + t);
+                btn.classList.toggle('bg-[#FFF3A3]', t === tab);
+                btn.classList.toggle('bg-white', t !== tab);
+            });
+        }
+
+        function setGurujiFilter(filter) {
+            state.gurujiFilter = filter;
+            ['all', 'science', 'maths', 'sst'].forEach(f => {
+                const b = document.getElementById('gfilt-' + f);
+                b.className = 'px-2.5 py-1 rounded-full border-2 border-[#2B2D42] text-[11px] font-bold ' + (f === filter ? 'bg-[#FFD166]' : 'bg-white');
+            });
+            renderGurujiBank();
+        }
+
+        function updateActiveGurujiHint() {
+            const hi = state.lang === 'hi';
+            const titleEl = document.getElementById('guruji-active-hint-title');
+            const bodyEl = document.getElementById('guruji-active-hint-body');
+            titleEl.textContent = hi ? '🎯 चालू सवाल का हिंट' : '🎯 Active Question Hint';
+            if (!document.getElementById('screen-mcq').classList.contains('hidden') && state.questions[state.qIndex]) {
+                const c = hi ? state.questions[state.qIndex].hi : state.questions[state.qIndex].en;
+                bodyEl.textContent = `${c.trick} — ${c.why}`;
+            } else {
+                bodyEl.textContent = hi ? 'कोई मैच शुरू करें या नीचे के प्रश्न बैंक से हिंट देखें।' : 'Start a match or tap any ready question below.';
+            }
+        }
+
+        function renderGurujiBank() {
+            const hi = state.lang === 'hi';
+            const items = [];
+            Object.entries(BASE_MCQ_BANK).forEach(([sub, arr]) => {
+                if (state.gurujiFilter !== 'all' && state.gurujiFilter !== sub) return;
+                arr.forEach((it, idx) => {
+                    const c = hi ? it.hi : it.en;
+                    items.push({ id: `${sub}-${idx}`, q: c.q, hint: c.trick, ans: c.opts[c.ans] });
+                });
+            });
+            document.getElementById('guruji-qbank-list').innerHTML = items.map(it => `
+                <button type="button" onclick="toggleGurujiReveal('${it.id}')" class="w-full text-left bg-white border-2 border-[#2B2D42] rounded-xl p-2.5 space-y-1">
+                    <div class="text-[#2B2D42]">${it.q}</div>
+                    <div id="grev-${it.id}" class="hidden text-[11px] text-[#06D6A0] font-extrabold">Hint: ${it.hint} | Ans: ${it.ans}</div>
+                </button>
+            `).join('');
+        }
+
+        function toggleGurujiReveal(id) {
+            document.getElementById('grev-' + id).classList.toggle('hidden');
+        }
+
+        function renderGurujiFormulas() {
+            document.getElementById('guruji-formula-list').innerHTML = FORMULAS.map(f => `
+                <div class="bg-white border-2 border-[#2B2D42] rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] uppercase text-slate-500">${f.subject}</div>
+                        <div class="text-[#2B2D42]">${f.title}</div>
+                    </div>
+                    <div class="font-mono text-xs bg-[#FFF4D2] border border-[#2B2D42] rounded-lg px-2 py-1">${f.formula}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderGurujiNotes() {
+            const hi = state.lang === 'hi';
+            document.getElementById('guruji-notes-list').innerHTML = CONCEPT_NOTES.map(n => `
+                <div class="sticky-note p-3 text-[#2B2D42]">${hi ? n.hi : n.en}</div>
+            `).join('');
+        }
+
+        // Lightweight Confetti
+        function burstConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#FFD166', '#FF6B6B', '#06D6A0', '#4D96FF'];
+            const pieces = Array.from({ length: 45 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                r: 5 + Math.random() * 6,
+                vy: 3 + Math.random() * 4,
+                vx: -2 + Math.random() * 4,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+            let frames = 0;
+            function tick() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.r, p.r * 0.7);
+                });
+                frames++;
+                if (frames < 55) requestAnimationFrame(tick);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const fab = document.getElementById('guruji-fab');
+            const closeBtn = document.getElementById('guruji-close-btn');
+            fab.addEventListener('click', () => setGurujiOpen(!state.gurujiOpen));
+            closeBtn.addEventListener('click', () => setGurujiOpen(false));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSettingsModal();
+                    if (state.gurujiOpen) setGurujiOpen(false);
+                }
+            });
+            applyLanguageUI();
+            showScreen('home');
+        });
+    </script>
+</body>
+</html>
