@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PadhLe (पढ़ले) — Board Exam & Word Games Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'Noto Sans Devanagari', 'sans-serif'],
+                        sans: ['Nunito', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --paper: #FFFBF2;
+            --ink: #1E293B;
+            --indigo: #4F46E5;
+            --amber: #F59E0B;
+            --emerald: #10B981;
+            --rose: #F43F5E;
+            --sticky: #FEF08A;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--paper);
+            background-image: radial-gradient(#E2D8C3 1.6px, transparent 1.6px);
+            background-size: 22px 22px;
+            color: var(--ink);
+            font-family: 'Nunito', 'Noto Sans Devanagari', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tactile-card {
+            background: #FFFFFF;
+            border: 3px solid var(--ink);
+            border-radius: 22px;
+            box-shadow: 0 6px 0 var(--ink);
+        }
+
+        .tactile-btn {
+            border: 2.5px solid var(--ink);
+            border-radius: 16px;
+            box-shadow: 0 4px 0 var(--ink);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .tactile-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--ink);
+        }
+
+        .tactile-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .tactile-btn:disabled {
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+
+        .sticky-note {
+            background: var(--sticky);
+            border: 2.5px solid var(--ink);
+            border-radius: 18px;
+            box-shadow: 0 5px 0 var(--ink);
+        }
+
+        .notebook-lines {
+            background-color: #FFFDF7;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 30px,
+                #CBD5E1 31px
+            );
+            line-height: 31px;
+            padding: 8px 14px;
+            border: 2.5px solid var(--ink);
+            border-radius: 16px;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes floatOwl {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float-owl { animation: floatOwl 3s ease-in-out infinite; }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* High-Priority Guruji Layering */
+        #guruji-fab {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 9999;
+            pointer-events: auto;
+        }
+
+        #guruji-drawer {
+            position: fixed;
+            bottom: 84px;
+            right: 14px;
+            width: min(94vw, 430px);
+            max-height: 82dvh;
+            background: #FFFBF2;
+            border: 3px solid var(--ink);
+            border-radius: 22px;
+            box-shadow: 0 8px 0 var(--ink);
+            z-index: 9998;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #guruji-drawer.hidden {
+            display: none !important;
+        }
+
+        /* Study Games Arcade Animations */
+        @keyframes balloonRise {
+            0% { transform: translateY(36px) scale(0.92); opacity: 0.85; }
+            100% { transform: translateY(0px) scale(1); opacity: 1; }
+        }
+        .balloon-btn {
+            animation: balloonRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border-radius: 9999px 9999px 9999px 9999px / 85% 85% 105% 105%;
+            position: relative;
+        }
+        .balloon-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 14px;
+            background: #1E293B;
+        }
+        @keyframes popBurst {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.75; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .animate-pop {
+            animation: popBurst 0.28s ease-out forwards;
+        }
+        @keyframes matchGlow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 4px #10B981; }
+            100% { transform: scale(0.96); opacity: 0.4; }
+        }
+        .animate-match-glow {
+            animation: matchGlow 0.35s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- TOP STICKY HEADER -->
+    <header class="sticky top-0 z-40 bg-[#FFFBF2]/95 backdrop-blur border-b-[3px] border-[#1E293B]">
+        <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+            <button type="button" onclick="goHome()" class="flex items-center gap-2.5 text-left focus:outline-none">
+                <div class="w-10 h-10 rounded-2xl bg-[#F59E0B] border-[2.5px] border-[#1E293B] shadow-[0_3px_0_#1E293B] flex items-center justify-center text-xl">
+                    🎒
+                </div>
+                <div class="leading-tight">
+                    <div class="font-display font-bold text-lg sm:text-xl text-[#1E293B]">
+                        PadhLe <span class="text-[#F43F5E]">(पढ़ले)</span>
+                    </div>
+                    <div id="hud-meta" class="text-[11px] font-extrabold text-[#4F46E5]">JAC • Class 10 • हिंदी</div>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="openGamesArcade()" class="tactile-btn bg-[#EC4899] text-white px-2.5 sm:px-3 py-1.5 text-xs font-display font-bold flex items-center gap-1">
+                    🎮 <span class="hidden sm:inline" id="lbl-games-hdr">वर्ड गेम्स</span>
+                </button>
+                <button type="button" onclick="syncLiveQuestions()" id="btn-live-sync" class="tactile-btn bg-[#10B981] text-white px-2.5 sm:px-3 py-1.5 text-xs font-display font-bold flex items-center gap-1">
+                    <span id="live-sync-icon">🔄</span>
+                    <span class="hidden sm:inline" id="lbl-live-sync">Live Update</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="tactile-btn bg-white px-3 py-1.5 text-xs sm:text-sm font-display font-bold flex items-center gap-1">
+                    ⚙️ <span id="lbl-settings">सेटिंग्स</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 pb-32">
+        <!-- HOME SCREEN -->
+        <section id="screen-home" class="space-y-6">
+            <div class="tactile-card p-5 sm:p-6 bg-gradient-to-br from-[#FEF3C7] via-white to-[#EEF2FF] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="hero-board-pill" class="bg-[#4F46E5] text-white border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-extrabold">JAC • Class 10</span>
+                        <span id="hero-unlim-pill" class="bg-[#F59E0B] text-[#1E293B] border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-extrabold">∞ असीमित सवाल मोड</span>
+                        <span class="bg-[#10B981]/20 text-[#1E293B] border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-extrabold">Gemini AI Guruji</span>
+                    </div>
+                    <h1 id="hero-title" class="font-display text-2xl sm:text-3xl font-bold text-[#1E293B]">
+                        आज बोर्ड परीक्षा की तैयारी पक्की करें!
+                    </h1>
+                    <p id="hero-sub" class="text-xs sm:text-sm font-bold text-slate-600">
+                        क्लास के अनुसार कठिन सवाल, ऑनलाइन रूम मैच, शायरी ट्रॉफी फ़ोटो, इंग्लिश वर्ड गेम्स और Gemini AI गुरुजी।
+                    </p>
+                    <div id="earned-medals-strip" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 w-full sm:w-auto shrink-0">
+                    <div class="bg-white border-2 border-[#1E293B] rounded-2xl px-3 py-2 text-center shadow-[0_3px_0_#1E293B]">
+                        <div class="text-[10px] font-black text-slate-500">XP</div>
+                        <div id="stat-xp" class="font-display font-bold text-lg text-[#4F46E5]">0</div>
+                    </div>
+                    <div class="bg-white border-2 border-[#1E293B] rounded-2xl px-3 py-2 text-center shadow-[0_3px_0_#1E293B]">
+                        <div class="text-[10px] font-black text-slate-500">STREAK</div>
+                        <div id="stat-streak" class="font-display font-bold text-lg text-[#F43F5E]">0</div>
+                    </div>
+                    <div class="bg-white border-2 border-[#1E293B] rounded-2xl px-3 py-2 text-center shadow-[0_3px_0_#1E293B]">
+                        <div class="text-[10px] font-black text-slate-500">BEST</div>
+                        <div id="stat-best" class="font-display font-bold text-lg text-[#10B981]">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Class Selector -->
+            <div class="space-y-2">
+                <div id="lbl-quick-class" class="font-display font-bold text-base text-[#1E293B]">🏫 अपनी क्लास चुनें (Class-Wise Level)</div>
+                <div id="home-class-pills" class="flex gap-2 overflow-x-auto hide-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Main Action Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button type="button" onclick="start50Match()" class="tactile-btn bg-[#F59E0B] p-5 text-left flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-black">50 MCQ • HARD</span>
+                        <span class="text-3xl">🏆</span>
+                    </div>
+                    <div>
+                        <div id="card-50-title" class="font-display font-bold text-xl text-[#1E293B]">50-सवाल महा-मैच</div>
+                        <div id="card-50-desc" class="text-xs font-bold text-[#1E293B]/85 mt-0.5">Verma Today स्तर • 40+ 🥇 • 30+ 🥈 • 25+ 🥉</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openSubjectiveScreen()" class="tactile-btn bg-[#10B981] text-white p-5 text-left flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white text-[#1E293B] border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-black">3 & 5 MARKS</span>
+                        <span class="text-3xl">✍️</span>
+                    </div>
+                    <div>
+                        <div id="card-subj-title" class="font-display font-bold text-xl">सब्जेक्टिव प्रैक्टिस</div>
+                        <div id="card-subj-desc" class="text-xs font-bold text-white/95 mt-0.5">लाइन्ड नोटबुक में लिखें व मॉडल उत्तर देखें</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openOnlineLobby()" class="tactile-btn bg-[#4F46E5] text-white p-5 text-left flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white text-[#1E293B] border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-black">15Q LIVE ROOM</span>
+                        <span class="text-3xl">⚔️</span>
+                    </div>
+                    <div>
+                        <div id="card-onl-title" class="font-display font-bold text-xl">ऑनलाइन रूम मैच</div>
+                        <div id="card-onl-desc" class="text-xs font-bold text-white/95 mt-0.5">4-अंक कोड से दोस्तों के साथ स्पीड मुकाबला</div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openStandaloneTrophy()" class="tactile-btn bg-[#F43F5E] text-white p-5 text-left flex flex-col justify-between gap-3 sm:col-span-2 lg:col-span-3">
+                    <div class="flex items-center justify-between">
+                        <span class="bg-white text-[#1E293B] border-2 border-[#1E293B] rounded-full px-2.5 py-0.5 text-[11px] font-black">PNG POSTER</span>
+                        <span class="text-3xl">🎖️</span>
+                    </div>
+                    <div>
+                        <div id="card-trophy-title" class="font-display font-bold text-xl">शायरी ट्रॉफी कार्ड</div>
+                        <div id="card-trophy-desc" class="text-xs font-bold text-white/95 mt-0.5">जोश भरी शायरी वाला फ़ोटो डाउनलोड करें</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- BOTTOM FULL-WIDTH STUDY GAMES ARCADE CARD -->
+            <div class="tactile-card bg-gradient-to-r from-[#FDF2F8] via-[#FEF3C7] to-[#EEF2FF] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="space-y-2">
+                    <span class="inline-flex items-center gap-1 bg-[#EC4899] text-white border-2 border-[#1E293B] rounded-full px-3 py-0.5 text-[11px] font-black">
+                        🎮 ENGLISH & WORD MEANING ARCADE
+                    </span>
+                    <h2 id="card-games-title" class="font-display font-bold text-xl sm:text-2xl text-[#1E293B]">
+                        बोर हो रहे हो? खेलते-खेलते इंग्लिश सीखो!
+                    </h2>
+                    <p id="card-games-desc" class="text-xs sm:text-sm font-bold text-slate-700">
+                        Balloon Pop • Fast Word Match • Spelling Battle • Emoji Guess Sprint
+                    </p>
+                </div>
+                <button type="button" onclick="openGamesArcade()" class="tactile-btn shrink-0 w-full sm:w-auto bg-[#EC4899] text-white px-6 py-3.5 text-sm sm:text-base font-display font-bold flex items-center justify-center gap-2">
+                    <span>🎮</span>
+                    <span id="btn-launch-games">गेम्स खेलें!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- MCQ MATCH SCREEN -->
+        <section id="screen-mcq" class="hidden space-y-4">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3 py-2 text-sm font-display font-bold">⬅️</button>
+                <div class="flex-1 bg-white border-[2.5px] border-[#1E293B] rounded-full h-5 overflow-hidden p-0.5">
+                    <div id="mcq-progress-bar" class="h-full bg-[#10B981] rounded-full transition-all duration-300" style="width: 2%;"></div>
+                </div>
+                <span id="mcq-counter" class="bg-[#F59E0B] border-2 border-[#1E293B] rounded-full px-3 py-1 text-xs sm:text-sm font-display font-bold">
+                    सवाल 1 / 50
+                </span>
+            </div>
+
+            <div class="tactile-card p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="mcq-meta-badge" class="bg-[#4F46E5] text-white border-2 border-[#1E293B] rounded-full px-3 py-0.5 text-xs font-extrabold">JAC • Class 10</span>
+                    <span id="mcq-score-badge" class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-full px-3 py-0.5 text-xs font-extrabold">सही: 0 | 🔥 0</span>
+                </div>
+
+                <h2 id="mcq-question-text" class="font-display text-lg sm:text-2xl font-bold text-[#1E293B] leading-snug"></h2>
+                <div id="mcq-options" class="grid grid-cols-1 gap-2.5"></div>
+
+                <div id="mcq-correct-box" class="hidden bg-[#D1FAE5] border-[2.5px] border-[#1E293B] rounded-2xl p-4 flex items-center gap-3">
+                    <span class="text-2xl">🎉</span>
+                    <div>
+                        <div id="mcq-correct-title" class="font-display font-bold text-base text-[#1E293B]">एकदम सही! +10 XP</div>
+                        <div id="mcq-correct-sub" class="text-xs font-bold text-slate-700">शानदार पकड़ है!</div>
+                    </div>
+                </div>
+
+                <div id="mcq-wrong-box" class="hidden sticky-note p-4 sm:p-5 space-y-2">
+                    <div class="font-display font-bold text-base sm:text-lg text-[#1E293B]">💡 <span id="wrong-heading">रुको, कॉन्सेप्ट समझो!</span></div>
+                    <p id="wrong-why" class="text-xs sm:text-sm font-bold text-[#1E293B]"></p>
+                    <div class="bg-white border-2 border-[#1E293B] rounded-xl p-3 text-xs sm:text-sm font-bold">
+                        <span class="text-[#4F46E5] font-extrabold">Trick:</span> <span id="wrong-trick"></span>
+                    </div>
+                </div>
+
+                <div id="online-live-strip" class="hidden bg-[#EEF2FF] border-2 border-[#1E293B] rounded-2xl p-3 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-extrabold">
+                        <span>⚔️ Live Room Leaderboard</span>
+                        <span id="online-timer" class="text-[#F43F5E]">⏱️ 0s</span>
+                    </div>
+                    <div id="online-leaderboard-rows" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold"></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                    <button type="button" onclick="openGurujiWithTab('ai')" class="tactile-btn bg-[#EEF2FF] px-4 py-3 text-sm font-display font-bold">
+                        🤖 <span id="btn-mcq-ai">AI से पूछें</span>
+                    </button>
+                    <button type="button" onclick="openGurujiWithTab('hints')" class="tactile-btn bg-[#FEF08A] px-4 py-3 text-sm font-display font-bold">
+                        🦉 <span id="btn-mcq-hint">हिंट</span>
+                    </button>
+                    <button type="button" onclick="nextMcqQuestion()" id="btn-next-mcq" class="hidden tactile-btn flex-1 bg-[#4F46E5] text-white px-5 py-3 text-sm sm:text-base font-display font-bold">
+                        <span id="lbl-next-mcq">अगला सवाल 👉</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUBJECTIVE PRACTICE SCREEN -->
+        <section id="screen-subjective" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3.5 py-2 text-sm font-display font-bold">⬅️ <span id="lbl-subj-back">होम</span></button>
+                <span id="subj-badge" class="bg-[#10B981] text-white border-2 border-[#1E293B] rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-display font-bold">✍️ Subjective</span>
+            </div>
+            <div id="subjective-list" class="space-y-4"></div>
+        </section>
+
+        <!-- ONLINE LOBBY SCREEN -->
+        <section id="screen-online-lobby" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3.5 py-2 text-sm font-display font-bold">⬅️ <span id="lbl-onl-back">होम</span></button>
+                <span class="bg-[#4F46E5] text-white border-2 border-[#1E293B] rounded-full px-3.5 py-1.5 text-xs font-display font-bold">📱 Phone-as-Server</span>
+            </div>
+            <div class="tactile-card p-5 sm:p-6 space-y-5">
+                <div>
+                    <h2 id="onl-title" class="font-display text-2xl font-bold">ऑनलाइन रूम मैच (15 सवाल स्पीड)</h2>
+                    <p id="onl-sub" class="text-xs sm:text-sm font-bold text-slate-600 mt-1">नया 4-अंक कोड बनाएं या दोस्त का कोड डालें। विजेता को शायरी ट्रॉफी फ़ोटो मिलेगी!</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-[#FEF3C7] border-[2.5px] border-[#1E293B] rounded-2xl p-4 space-y-3">
+                        <div class="font-display font-bold text-lg">🏠 Create Room</div>
+                        <div class="flex items-center justify-between bg-white border-2 border-[#1E293B] rounded-xl px-3 py-2">
+                            <span class="text-xs font-extrabold text-slate-500">Code</span>
+                            <span id="host-room-code" class="font-display font-bold text-xl tracking-widest">5724</span>
+                        </div>
+                        <button type="button" onclick="regenerateRoomCode()" class="tactile-btn bg-white w-full py-2 text-xs font-display font-bold">🔄 नया कोड बनाएं</button>
+                    </div>
+                    <div class="bg-[#EEF2FF] border-[2.5px] border-[#1E293B] rounded-2xl p-4 space-y-3">
+                        <div class="font-display font-bold text-lg">🔗 Join Room</div>
+                        <input id="join-room-input" type="text" maxlength="4" placeholder="4-Digit Code" class="w-full bg-white border-2 border-[#1E293B] rounded-xl px-3 py-2 font-display font-bold text-center text-lg tracking-widest">
+                        <button type="button" onclick="applyJoinRoomCode()" class="tactile-btn bg-white w-full py-2 text-xs font-display font-bold">✅ कोड जोड़ें</button>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-extrabold text-[#1E293B]">खिलाड़ी का नाम (Player Name)</label>
+                    <input id="online-player-name" type="text" value="Aarav" maxlength="20" class="w-full bg-[#FFFDF7] border-[2.5px] border-[#1E293B] rounded-xl px-3.5 py-2.5 font-bold text-sm">
+                </div>
+                <button type="button" onclick="startOnlineMatch()" class="tactile-btn w-full bg-[#10B981] text-white py-3.5 text-base font-display font-bold">🚀 15-सवाल लाइव स्पीड मैच शुरू करें!</button>
+            </div>
+        </section>
+
+        <!-- STUDY GAMES ARCADE SCREEN -->
+        <section id="screen-games" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="goHome()" class="tactile-btn bg-white px-3.5 py-2 text-sm font-display font-bold">⬅️ <span id="lbl-games-back">होम</span></button>
+                <span class="bg-[#EC4899] text-white border-2 border-[#1E293B] rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-display font-bold">🎮 English & Word Meaning Arcade</span>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                <button type="button" id="gtab-balloon" onclick="switchGame('balloon')" class="tactile-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-display font-bold bg-[#F59E0B]">🎈 Balloon Pop</button>
+                <button type="button" id="gtab-match" onclick="switchGame('match')" class="tactile-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-display font-bold bg-white">⚡ Fast Word Match</button>
+                <button type="button" id="gtab-spell" onclick="switchGame('spell')" class="tactile-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-display font-bold bg-white">⚔️ Spelling Battle</button>
+                <button type="button" id="gtab-emoji" onclick="switchGame('emoji')" class="tactile-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-display font-bold bg-white">🧩 Emoji Guess</button>
+            </div>
+
+            <div id="game-stage" class="tactile-card p-5 sm:p-6 space-y-4"></div>
+        </section>
+
+        <!-- RESULT & SHAYARI TROPHY SCREEN -->
+        <section id="screen-result" class="hidden space-y-5">
+            <div class="tactile-card p-6 text-center space-y-5">
+                <div id="res-medal" class="text-6xl">🥇</div>
+                <div>
+                    <h2 id="res-rank-title" class="font-display text-2xl sm:text-3xl font-bold">First Place!</h2>
+                    <p id="res-summary" class="text-xs sm:text-sm font-bold text-slate-600 mt-1"></p>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-2xl p-3">
+                        <div class="text-[10px] font-black text-slate-600">SCORE</div>
+                        <div id="res-score" class="font-display text-2xl font-bold">0/50</div>
+                    </div>
+                    <div class="bg-[#D1FAE5] border-2 border-[#1E293B] rounded-2xl p-3">
+                        <div class="text-[10px] font-black text-slate-600">ACCURACY</div>
+                        <div id="res-acc" class="font-display text-2xl font-bold">0%</div>
+                    </div>
+                    <div class="bg-[#EEF2FF] border-2 border-[#1E293B] rounded-2xl p-3">
+                        <div class="text-[10px] font-black text-slate-600">XP</div>
+                        <div id="res-xp" class="font-display text-2xl font-bold">+0</div>
+                    </div>
+                </div>
+                <div class="sticky-note p-4 text-left space-y-1.5">
+                    <div id="res-weak-heading" class="font-display font-bold text-sm">📌 दोहराने योग्य टॉपिक्स:</div>
+                    <ul id="res-weak-list" class="text-xs font-bold list-disc list-inside space-y-1"></ul>
+                </div>
+
+                <div class="bg-[#FFFBF2] border-[2.5px] border-[#1E293B] rounded-2xl p-4 space-y-3">
+                    <div class="font-display font-bold text-base">🏅 Shayari Trophy Photo Card</div>
+                    <canvas id="trophy-canvas" width="900" height="540" class="w-full rounded-xl border-2 border-[#1E293B] bg-[#0F172A]"></canvas>
+                    <button type="button" onclick="downloadTrophyPhoto()" class="tactile-btn w-full bg-[#F59E0B] py-3 text-sm sm:text-base font-display font-bold">
+                        📥 <span id="lbl-download-trophy">फ़ोटो डाउनलोड करें (PNG)</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" onclick="start50Match()" class="tactile-btn flex-1 bg-[#10B981] text-white py-3 text-base font-display font-bold">🔄 नया 50-सवाल मैच</button>
+                    <button type="button" onclick="goHome()" class="tactile-btn flex-1 bg-white py-3 text-base font-display font-bold">🏠 होम</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-[#1E293B]/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="tactile-card w-full max-w-md p-5 sm:p-6 space-y-5 bg-[#FFFBF2]">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-title" class="font-display text-xl font-bold">⚙️ सेटिंग्स (Settings)</h3>
+                <button type="button" onclick="closeSettingsModal()" class="tactile-btn bg-[#F43F5E] text-white w-9 h-9 font-bold">✕</button>
+            </div>
+            <div class="space-y-2">
+                <div class="text-xs font-extrabold uppercase text-slate-500">Language / भाषा</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="setLanguage('hi')" id="lang-btn-hi" class="tactile-btn py-2.5 font-display font-bold text-sm bg-[#F59E0B]">हिंदी (Hindi)</button>
+                    <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">English</button>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <div class="text-xs font-extrabold uppercase text-slate-500">Board / शिक्षा बोर्ड</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="setBoard('JAC')" id="board-btn-JAC" class="tactile-btn py-2.5 font-display font-bold text-sm bg-[#10B981] text-white">JAC Board</button>
+                    <button type="button" onclick="setBoard('CBSE')" id="board-btn-CBSE" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">CBSE Board</button>
+                    <button type="button" onclick="setBoard('BSEB')" id="board-btn-BSEB" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">BSEB Board</button>
+                    <button type="button" onclick="setBoard('UP')" id="board-btn-UP" class="tactile-btn py-2.5 font-display font-bold text-sm bg-white">UP Board</button>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <div class="text-xs font-extrabold uppercase text-slate-500">Class / कक्षा</div>
+                <div id="modal-class-pills" class="flex flex-wrap gap-2"></div>
+            </div>
+            <button type="button" onclick="closeSettingsModal()" class="tactile-btn w-full bg-[#4F46E5] text-white py-3 font-display font-bold text-base">✅ सेव करें</button>
+        </div>
+    </div>
+
+    <!-- GURUJI FAB & 4-TAB GEMINI AI DRAWER -->
+    <button type="button" id="guruji-fab" class="tactile-btn bg-[#F59E0B] rounded-full px-3.5 py-2.5 flex items-center gap-2 animate-float-owl" aria-label="Open Guruji" aria-expanded="false" aria-controls="guruji-drawer">
+        <span class="text-2xl leading-none">🦉</span>
+        <span id="guruji-fab-label" class="font-display font-bold text-sm text-[#1E293B]">गुरुजी</span>
+    </button>
+
+    <aside id="guruji-drawer" class="hidden" role="dialog" aria-label="Guruji Gemini AI Assistant">
+        <div class="bg-[#F59E0B] border-b-[3px] border-[#1E293B] px-4 py-3 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🦉</span>
+                <div class="leading-tight">
+                    <div class="font-display font-bold text-base text-[#1E293B]">गुरुजी (Gemini AI)</div>
+                    <div class="text-[11px] font-bold text-[#1E293B]/80">AI चैट • प्रश्न व हिंट • सूत्र • नोट्स</div>
+                </div>
+            </div>
+            <button type="button" id="guruji-close-btn" class="tactile-btn bg-[#F43F5E] text-white w-8 h-8 font-bold text-xs" aria-label="Close Guruji">✕</button>
+        </div>
+
+        <div class="grid grid-cols-4 border-b-[3px] border-[#1E293B] bg-white text-[11px] font-display font-bold shrink-0">
+            <button type="button" id="gtab-ai" onclick="switchGurujiTab('ai')" class="py-2.5 bg-[#FEF08A] border-r-2 border-[#1E293B]">🤖 AI चैट</button>
+            <button type="button" id="gtab-hints" onclick="switchGurujiTab('hints')" class="py-2.5 border-r-2 border-[#1E293B]">💬 हिंट</button>
+            <button type="button" id="gtab-formulas" onclick="switchGurujiTab('formulas')" class="py-2.5 border-r-2 border-[#1E293B]">📐 सूत्र</button>
+            <button type="button" id="gtab-notes" onclick="switchGurujiTab('notes')" class="py-2.5">📘 नोट्स</button>
+        </div>
+
+        <!-- TAB 1: GEMINI AI CHAT WITH FREE-TEXT INPUT -->
+        <div id="gpanel-ai" class="p-3 flex flex-col gap-2.5 flex-1 overflow-hidden text-xs font-bold">
+            <div class="flex gap-1.5 flex-wrap shrink-0">
+                <button type="button" onclick="sendGeminiPreset('इस सवाल का आसान हिंट दो, उत्तर मत बताओ')" class="px-2 py-1 rounded-full border-2 border-[#1E293B] bg-[#FEF3C7] text-[10px]">💡 हिंट दो</button>
+                <button type="button" onclick="sendGeminiPreset('English vocabulary याद रखने की 3 आसान trick बताओ')" class="px-2 py-1 rounded-full border-2 border-[#1E293B] bg-[#EEF2FF] text-[10px]">📖 Vocab Trick</button>
+                <button type="button" onclick="sendGeminiPreset('मुझे परीक्षा के लिए 2 लाइन की जोश भरी मोटिवेशन दो')" class="px-2 py-1 rounded-full border-2 border-[#1E293B] bg-[#D1FAE5] text-[10px]">🔥 जोश</button>
+            </div>
+            <div id="guruji-chat-log" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <div class="bg-white border-2 border-[#1E293B] rounded-2xl p-2.5">
+                    नमस्ते बेटा! मैं तुम्हारा <b>गुरुजी (Gemini AI)</b> हूँ। कोई भी सवाल या English word नीचे टाइप करो, मैं बिल्कुल आसान भाषा में समझाऊँगा।
+                </div>
+            </div>
+            <form id="guruji-chat-form" class="flex gap-2 shrink-0 pt-1">
+                <input id="guruji-chat-input" type="text" placeholder="यहाँ सवाल लिखें..." class="flex-1 bg-white border-[2.5px] border-[#1E293B] rounded-xl px-3 py-2 text-xs font-bold focus:outline-none">
+                <button type="submit" id="guruji-chat-send" class="tactile-btn bg-[#4F46E5] text-white px-3.5 py-2 text-xs font-display font-bold">भेजें</button>
+            </form>
+        </div>
+
+        <!-- TAB 2: HINTS & QUESTION BANK -->
+        <div id="gpanel-hints" class="hidden p-3.5 space-y-3 overflow-y-auto flex-1 text-xs font-bold">
+            <div class="sticky-note p-3 space-y-1">
+                <div class="font-display font-bold text-sm">🎯 चालू सवाल का हिंट</div>
+                <p id="guruji-active-body">मैच शुरू करें या नीचे के प्रश्न बैंक से किसी सवाल पर टैप करें।</p>
+            </div>
+            <div class="flex gap-1.5 flex-wrap">
+                <button type="button" onclick="setGurujiFilter('all')" id="gfilt-all" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-[#F59E0B] text-[11px]">All</button>
+                <button type="button" onclick="setGurujiFilter('maths')" id="gfilt-maths" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-white text-[11px]">Maths</button>
+                <button type="button" onclick="setGurujiFilter('science')" id="gfilt-science" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-white text-[11px]">Science</button>
+            </div>
+            <div id="guruji-qbank-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 3: FORMULAS -->
+        <div id="gpanel-formulas" class="hidden p-3.5 space-y-3 overflow-y-auto flex-1 text-xs font-bold">
+            <div class="flex gap-1.5 flex-wrap">
+                <button type="button" onclick="setFormulaFilter('all')" id="ffilt-all" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-[#F59E0B] text-[11px]">All</button>
+                <button type="button" onclick="setFormulaFilter('maths')" id="ffilt-maths" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-white text-[11px]">Maths</button>
+                <button type="button" onclick="setFormulaFilter('physics')" id="ffilt-physics" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-white text-[11px]">Physics</button>
+                <button type="button" onclick="setFormulaFilter('chemistry')" id="ffilt-chemistry" class="px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-white text-[11px]">Chemistry</button>
+            </div>
+            <div id="guruji-formula-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 4: NOTES -->
+        <div id="gpanel-notes" class="hidden p-3.5 space-y-2.5 overflow-y-auto flex-1 text-xs font-bold">
+            <div id="guruji-notes-list" class="space-y-2"></div>
+        </div>
+    </aside>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[10001] bg-[#1E293B] text-white border-2 border-[#F59E0B] rounded-full px-4 py-2 text-xs font-extrabold shadow-lg max-w-[90vw] text-center"></div>
+
+    <script>
+        const STORAGE_KEY = 'padhle_app_state_v1';
+        const CLASSES = ['Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
+        const ELEMENTS = [
+            { sym: 'H', hi: 'हाइड्रोजन', en: 'Hydrogen', z: 1, m: 1 },
+            { sym: 'C', hi: 'कार्बन', en: 'Carbon', z: 6, m: 12 },
+            { sym: 'N', hi: 'नाइट्रोजन', en: 'Nitrogen', z: 7, m: 14 },
+            { sym: 'O', hi: 'ऑक्सीजन', en: 'Oxygen', z: 8, m: 16 },
+            { sym: 'Na', hi: 'सोडियम', en: 'Sodium', z: 11, m: 23 },
+            { sym: 'Mg', hi: 'मैग्नीशियम', en: 'Magnesium', z: 12, m: 24 },
+            { sym: 'Al', hi: 'एल्युमीनियम', en: 'Aluminium', z: 13, m: 27 },
+            { sym: 'S', hi: 'सल्फर', en: 'Sulfur', z: 16, m: 32 },
+            { sym: 'Cl', hi: 'क्लोरीन', en: 'Chlorine', z: 17, m: 35.5 },
+            { sym: 'Ca', hi: 'कैल्शियम', en: 'Calcium', z: 20, m: 40 },
+            { sym: 'Fe', hi: 'लोहा', en: 'Iron', z: 26, m: 56 },
+            { sym: 'Cu', hi: 'तांबा', en: 'Copper', z: 29, m: 63.5 }
+        ];
+
+        const HARD_STATIC_BANK = [
+            { sub: 'science', topic: 'Optics', hi: { q: 'यदि अवतल दर्पण की फोकस दूरी f = 15 cm और वस्तु दूरी u = 30 cm हो, तो प्रतिबिंब दूरी (v) क्या होगी?', opts: ['-30 cm', '+30 cm', '-15 cm', '-60 cm'], ans: 0, why: '1/v = 1/f - 1/u = (-1/15) - (-1/30) = -1/30 ⇒ v = -30 cm।', trick: 'जब वस्तु 2f (वक्रता केंद्र) पर हो, तो प्रतिबिंब भी वहीं बनता है।' }, en: { q: 'For a concave mirror with f = -15 cm and u = -30 cm, find image distance v.', opts: ['-30 cm', '+30 cm', '-15 cm', '-60 cm'], ans: 0, why: '1/v = 1/f - 1/u = -1/15 + 1/30 = -1/30 ⇒ v = -30 cm.', trick: 'Object at C (2f) forms an equal inverted image at C.' } },
+            { sub: 'science', topic: 'Electricity', hi: { q: '6 Ω और 3 Ω के दो प्रतिरोध समानांतर क्रम (Parallel) में जुड़े हैं। तुल्य प्रतिरोध क्या होगा?', opts: ['9 Ω', '2 Ω', '4.5 Ω', '1.5 Ω'], ans: 1, why: '1/R = 1/6 + 1/3 = 3/6 = 1/2 ⇒ R = 2 Ω।', trick: 'Parallel: (R1×R2)/(R1+R2) = 18/9 = 2 Ω।' }, en: { q: 'Find the equivalent resistance of 6 Ω and 3 Ω connected in parallel.', opts: ['9 Ω', '2 Ω', '4.5 Ω', '1.5 Ω'], ans: 1, why: '1/R = 1/6 + 1/3 = 1/2 ⇒ R = 2 Ω.', trick: 'Use product over sum: (6×3)/(6+3) = 2 Ω.' } },
+            { sub: 'maths', topic: 'Trigonometry', hi: { q: 'sin² 60° + cos² 30° का मान कितना होगा?', opts: ['1', '3/2', '1/2', '2'], ans: 1, why: 'sin 60° = √3/2 और cos 30° = √3/2 ⇒ (3/4) + (3/4) = 3/2।', trick: 'दोनों का वर्ग 3/4 है, जोड़ने पर 3/2।' }, en: { q: 'Evaluate: sin² 60° + cos² 30°.', opts: ['1', '3/2', '1/2', '2'], ans: 1, why: '(√3/2)² + (√3/2)² = 3/4 + 3/4 = 3/2.', trick: 'Each term equals 3/4.' } },
+            { sub: 'maths', topic: 'Quadratic', hi: { q: 'समीकरण 2x² - 4x + 3 = 0 के मूलों की प्रकृति कैसी होगी?', opts: ['वास्तविक व समान', 'वास्तविक व असमान', 'कोई वास्तविक मूल नहीं', 'अपरिभाषित'], ans: 2, why: 'D = b² - 4ac = (-4)² - 4(2)(3) = 16 - 24 = -8 < 0।', trick: 'यदि D < 0 हो तो कोई वास्तविक मूल नहीं होता।' }, en: { q: 'What is the nature of roots of 2x² - 4x + 3 = 0?', opts: ['Real & equal', 'Real & distinct', 'No real roots', 'Undefined'], ans: 2, why: 'D = (-4)² - 4(2)(3) = -8 < 0.', trick: 'D < 0 means no real roots.' } },
+            { sub: 'science', topic: 'Biology', hi: { q: 'मनुष्य के हृदय में कितने कोष्ठक (Chambers) होते हैं और कौन-सा भाग शुद्ध रक्त पंप करता है?', opts: ['2, दायां अलिंद', '4, बायां निलय', '3, बायां अलिंद', '4, दायां निलय'], ans: 1, why: 'मानव हृदय 4-कोष्ठकीय है; बायां निलय पूरे शरीर में ऑक्सीजनयुक्त रक्त भेजता है।', trick: '4 chambers; Left Ventricle pumps to body.' }, en: { q: 'How many chambers does the human heart have, and which pumps oxygenated blood to the body?', opts: ['2, Right atrium', '4, Left ventricle', '3, Left atrium', '4, Right ventricle'], ans: 1, why: 'The 4-chambered heart uses the thick-walled left ventricle for systemic circulation.', trick: '4 chambers; Left ventricle.' } },
+            { sub: 'science', topic: 'SST / History', hi: { q: 'असहयोग आंदोलन किस हिंसक घटना के बाद गांधीजी द्वारा वापस लिया गया?', opts: ['जलियांवाला बाग', 'चौरी-चौरा (1922)', 'काकोरी कांड', 'दांडी मार्च'], ans: 1, why: 'फरवरी 1922 की चौरी-चौरा घटना के बाद गांधीजी ने आंदोलन स्थगित किया।', trick: 'Chauri-Chaura = 1922.' }, en: { q: 'After which violent incident did Gandhiji call off the Non-Cooperation Movement?', opts: ['Jallianwala Bagh', 'Chauri-Chaura (1922)', 'Kakori', 'Dandi March'], ans: 1, why: 'Gandhiji withdrew the movement in February 1922 after Chauri-Chaura.', trick: 'Chauri-Chaura 1922.' } }
+        ];
+
+        const SUBJECTIVE_BANK = [
+            { marks: '5 Marks', qHi: 'ओम के नियम का कथन लिखें तथा R1, R2 प्रतिरोधों के समानांतर क्रम संयोजन का सूत्र सिद्ध करें।', qEn: 'State Ohm’s Law and derive the equivalent resistance formula for resistors in parallel.', aHi: 'नियत ताप पर धारा विभवांतर के समानुपाती होती है (V = IR)।\nसमानांतर क्रम में I = I1 + I2 ⇒ V/R = V/R1 + V/R2 ⇒ 1/R = 1/R1 + 1/R2।', aEn: 'At constant temperature, I ∝ V (V = IR).\nIn parallel, I = I1 + I2 ⇒ V/R = V/R1 + V/R2 ⇒ 1/R = 1/R1 + 1/R2.' },
+            { marks: '3 Marks', qHi: 'उत्तल और अवतल दर्पण में तीन मुख्य अंतर लिखिए।', qEn: 'Write three key differences between convex and concave mirrors.', aHi: '1. अवतल दर्पण प्रकाश अभिसरित करता है, उत्तल अपसरित।\n2. अवतल का उपयोग हेडलाइट/शेविंग में, उत्तल का रियर-व्यू मिरर में।\n3. अवतल वास्तविक/आभासी दोनों प्रतिबिंब बनाता है, उत्तल सदैव आभासी व छोटा।', aEn: '1. Concave converges light; convex diverges.\n2. Concave in headlights; convex in rear-view mirrors.\n3. Concave forms real/virtual images; convex always forms virtual erect diminished images.' },
+            { marks: '5 Marks', qHi: 'द्विघात सूत्र का उपयोग कर समीकरण 2x² - 7x + 3 = 0 के मूल ज्ञात कीजिए।', qEn: 'Find the roots of 2x² - 7x + 3 = 0 using the quadratic formula.', aHi: 'D = (-7)² - 4(2)(3) = 49 - 24 = 25।\nx = (7 ± 5)/4 ⇒ x = 3 और x = 1/2।', aEn: 'D = 49 - 24 = 25.\nx = (7 ± 5)/4 ⇒ x = 3 and x = 1/2.' }
+        ];
+
+        const FORMULAS = [
+            { cat: 'maths', name: 'Quadratic Formula', eq: 'x = (-b ± √(b² - 4ac)) / 2a' },
+            { cat: 'maths', name: 'AP nth Term', eq: 'aₙ = a + (n - 1)d' },
+            { cat: 'maths', name: 'Trig Identity', eq: 'sin²θ + cos²θ = 1' },
+            { cat: 'physics', name: 'Ohm’s Law', eq: 'V = I × R' },
+            { cat: 'physics', name: 'Kinetic Energy', eq: 'KE = ½mv²' },
+            { cat: 'physics', name: 'Mirror Formula', eq: '1/f = 1/v + 1/u' },
+            { cat: 'physics', name: 'Lens Power', eq: 'P = 1/f (in metres)' },
+            { cat: 'chemistry', name: 'pH Definition', eq: 'pH = -log₁₀[H⁺]' },
+            { cat: 'chemistry', name: 'Moles Formula', eq: 'n = Given Mass / Molar Mass' }
+        ];
+
+        const NOTES = [
+            { hi: 'समानांतर क्रम में तुल्य प्रतिरोध सबसे छोटे प्रतिरोध से भी कम होता है।', en: 'In parallel circuits, equivalent resistance is smaller than the smallest resistor.' },
+            { hi: 'अम्ल का pH < 7, उदासीन = 7, और क्षार का pH > 7 होता है।', en: 'Acid pH < 7, Neutral = 7, and Base pH > 7.' },
+            { hi: '50-सवाल मैच में 40+ 🥇 First, 30–39 🥈 Second, 25–29 🥉 Third मेडल मिलता है।', en: 'In the 50Q match: 40+ 🥇 First, 30–39 🥈 Second, 25–29 🥉 Third.' }
+        ];
+
+        const WORD_GAMES = {
+            balloon: [
+                { hi: 'साहस / हिम्मत', en: 'Bravery', ans: 'COURAGE', opts: ['COURAGE', 'SLEEP', 'SHADOW', 'NOISE'] },
+                { hi: 'ज्ञान', en: 'Learning', ans: 'KNOWLEDGE', opts: ['POCKET', 'KNOWLEDGE', 'STORM', 'CHAIR'] },
+                { hi: 'अनुशासन', en: 'Self-control', ans: 'DISCIPLINE', opts: ['DISCIPLINE', 'FEATHER', 'GLASS', 'RIVER'] },
+                { hi: 'जिज्ञासा', en: 'Eagerness to learn', ans: 'CURIOSITY', opts: ['CURIOSITY', 'MIRROR', 'APPLE', 'TRAIN'] },
+                { hi: 'लक्ष्य / उद्देश्य', en: 'Goal', ans: 'PURPOSE', opts: ['BRIDGE', 'CANDLE', 'PURPOSE', 'BUTTON'] },
+                { hi: 'ईमानदारी', en: 'Truthfulness', ans: 'HONESTY', opts: ['HONESTY', 'BOTTLE', 'WINTER', 'CLOCK'] }
+            ],
+            match: [
+                { en: 'COURAGE', hi: 'साहस' },
+                { en: 'WISDOM', hi: 'बुद्धिमत्ता' },
+                { en: 'EFFORT', hi: 'प्रयास' },
+                { en: 'VICTORY', hi: 'जीत' },
+                { en: 'FOCUS', hi: 'एकाग्रता' },
+                { en: 'HONEST', hi: 'ईमानदार' }
+            ],
+            spell: [
+                { hintHi: 'पर्यावरण', hintEn: 'Surroundings', ans: 'ENVIRONMENT', opts: ['ENVIROMENT', 'ENVIRONMENT', 'ENVIRONMANT', 'ENVERONMENT'] },
+                { hintHi: 'आवश्यक / ज़रूरी', hintEn: 'Required', ans: 'NECESSARY', opts: ['NECESARY', 'NECCESSARY', 'NECESSARY', 'NECASSARY'] },
+                { hintHi: 'सफलता / उपलब्धि', hintEn: 'Success', ans: 'ACHIEVEMENT', opts: ['ACHEIVEMENT', 'ACHIEVEMENT', 'ACHIEVEMANT', 'ACHIVEMENT'] },
+                { hintHi: 'चुनौती', hintEn: 'Difficult task', ans: 'CHALLENGE', opts: ['CHALENGE', 'CHALLANGE', 'CHALLENGE', 'CHELENGE'] },
+                { hintHi: 'भविष्य', hintEn: 'Time ahead', ans: 'FUTURE', opts: ['FUCHER', 'FUTURE', 'FUTUER', 'FOUTURE'] }
+            ],
+            emoji: [
+                { emojis: '📚 🧠 💡', hintHi: 'पढ़ाई से मिलने वाली चीज़', hintEn: 'What you gain by studying', ans: 'KNOWLEDGE' },
+                { emojis: '🔥 🏔️ 🚩', hintHi: 'ऊँचा लक्ष्य (Goal)', hintEn: 'Strong desire to succeed', ans: 'AMBITION' },
+                { emojis: '⏰ ✍️ 🎯', hintHi: 'नियम से काम करना', hintEn: 'Daily routine', ans: 'HABIT' },
+                { emojis: '🦁 ❤️ ⚡', hintHi: 'डर के आगे जीत', hintEn: 'Being brave', ans: 'BRAVE' },
+                { emojis: '🌟 🏆 🎉', hintHi: 'मेहनत का फल', hintEn: 'Winning a match', ans: 'VICTORY' }
+            ]
+        };
+
+        const SHAYARI = {
+            hi: '“मंज़िलें उन्हीं को मिलती हैं जिनके सपनों में जान होती है,\nपंखों से कुछ नहीं होता, हौसलों से उड़ान होती है!” 🔥',
+            en: '“Destinations greet those whose dreams hold true fire,\nNot just wings, it’s courage that lifts you higher!” 🔥'
+        };
+
+        const state = {
+            lang: 'hi',
+            board: 'JAC',
+            className: 'Class 10',
+            xp: 0,
+            streak: 0,
+            bestScore: 0,
+            medals: { gold: 0, silver: 0, bronze: 0 },
+            liveTriviaPool: [],
+            questions: [],
+            qIndex: 0,
+            answered: false,
+            correctCount: 0,
+            wrongTopics: [],
+            isOnline: false,
+            roomCode: '5724',
+            playerName: 'Aarav',
+            matchStart: 0,
+            rivals: [],
+            onlineTimerId: null,
+            gurujiOpen: false,
+            gurujiTab: 'ai',
+            gurujiFilter: 'all',
+            formulaFilter: 'all',
+            activeGame: 'balloon',
+            gameIndex: 0,
+            gameCombo: 0,
+            gameScore: 0,
+            gameTimerId: null,
+            gameTimeLeft: 0,
+            matchSelected: null,
+            matchMatched: [],
+            emojiInput: ''
+        };
+
+        // LOCAL STORAGE PERSISTENCE
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved.lang === 'hi' || saved.lang === 'en') state.lang = saved.lang;
+                if (['JAC', 'CBSE', 'BSEB', 'UP'].includes(saved.board)) state.board = saved.board;
+                if (CLASSES.includes(saved.className)) state.className = saved.className;
+                if (typeof saved.xp === 'number') state.xp = saved.xp;
+                if (typeof saved.streak === 'number') state.streak = saved.streak;
+                if (typeof saved.bestScore === 'number') state.bestScore = saved.bestScore;
+                if (saved.medals && typeof saved.medals === 'object') {
+                    state.medals = {
+                        gold: Number(saved.medals.gold) || 0,
+                        silver: Number(saved.medals.silver) || 0,
+                        bronze: Number(saved.medals.bronze) || 0
+                    };
+                }
+                if (typeof saved.playerName === 'string' && saved.playerName.trim()) {
+                    state.playerName = saved.playerName.trim();
+                }
+            } catch (_) {}
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    lang: state.lang,
+                    board: state.board,
+                    className: state.className,
+                    xp: state.xp,
+                    streak: state.streak,
+                    bestScore: state.bestScore,
+                    medals: state.medals,
+                    playerName: state.playerName
+                }));
+            } catch (_) {}
+        }
+
+        function rInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function buildNumOpts(correct, deltas = [1, -1, 2, -2, 3, 4, 5, 10]) {
+            const set = new Set([String(correct)]);
+            deltas.sort(() => Math.random() - 0.5).forEach(d => {
+                if (set.size < 4 && correct + d >= 0) set.add(String(correct + d));
+            });
+            let k = 1;
+            while (set.size < 4) { set.add(String(correct + k++)); }
+            const opts = Array.from(set).sort(() => Math.random() - 0.5);
+            return { opts, ans: opts.indexOf(String(correct)) };
+        }
+
+        function decodeHtml(str) {
+            const t = document.createElement('textarea');
+            t.innerHTML = str;
+            return t.value;
+        }
+
+        async function syncLiveQuestions() {
+            const icon = document.getElementById('live-sync-icon');
+            icon.textContent = '⏳';
+            try {
+                const res = await fetch('https://opentdb.com/api.php?amount=15&type=multiple');
+                if (!res.ok) throw new Error('Network error');
+                const data = await res.json();
+                if (data && Array.isArray(data.results)) {
+                    state.liveTriviaPool = data.results.map(item => {
+                        const correct = decodeHtml(item.correct_answer);
+                        const allOpts = [...item.incorrect_answers.map(decodeHtml), correct].sort(() => Math.random() - 0.5);
+                        const ansIdx = allOpts.indexOf(correct);
+                        const qText = decodeHtml(item.question);
+                        return {
+                            sub: 'live',
+                            topic: `Live • ${decodeHtml(item.category).slice(0, 18)}`,
+                            hi: { q: `[LIVE] ${qText}`, opts: allOpts, ans: ansIdx, why: `सही उत्तर: ${correct}`, trick: 'Live global question feed.' },
+                            en: { q: `[LIVE] ${qText}`, opts: allOpts, ans: ansIdx, why: `Correct answer: ${correct}`, trick: 'Live global question feed.' }
+                        };
+                    });
+                    showToast(state.lang === 'hi' ? `✅ ${state.liveTriviaPool.length} नए Live सवाल लोड हुए!` : `✅ Loaded ${state.liveTriviaPool.length} live questions!`);
+                }
+            } catch (_) {
+                showToast(state.lang === 'hi' ? '⚠️ ऑफलाइन मोड: अनलिमिटेड लोकल इंजन चालू है' : '⚠️ Offline: Unlimited local engine active');
+            } finally {
+                icon.textContent = '🔄';
+            }
+        }
+
+        function generateProceduralHardQ() {
+            const clsNum = parseInt(state.className.replace(/\D/g, ''), 10) || 10;
+            const kind = rInt(1, 6);
+            if (kind === 1) {
+                const a = rInt(2, 12), d = rInt(2, 8), n = rInt(6, clsNum + 5);
+                const an = a + (n - 1) * d;
+                const { opts, ans } = buildNumOpts(an, [d, -d, 1, -1, 2, 3]);
+                return { sub: 'maths', topic: `${state.className} • AP`, hi: { q: `[${state.board}] AP में a=${a}, d=${d} हो, तो ${n}वाँ पद (aₙ)?`, opts, ans, why: `aₙ = ${a} + (${n - 1})×${d} = ${an}।`, trick: 'a + (n-1)d।' }, en: { q: `[${state.board}] AP with a=${a}, d=${d}: ${n}th term?`, opts, ans, why: `aₙ = ${an}.`, trick: 'a + (n-1)d.' } };
+            }
+            if (kind === 2) {
+                const a = rInt(1, 5), b = rInt(3, 12), c = rInt(1, 6);
+                const D = b * b - 4 * a * c;
+                const { opts, ans } = buildNumOpts(D, [4, -4, 8, -8, 2, 1]);
+                return { sub: 'maths', topic: `${state.className} • Quadratic`, hi: { q: `[${state.board}] ${a}x² + ${b}x + ${c} = 0 का विविक्तकर (D)?`, opts, ans, why: `D = ${b}² - 4(${a})(${c}) = ${D}।`, trick: 'b² - 4ac।' }, en: { q: `[${state.board}] Discriminant D of ${a}x² + ${b}x + ${c} = 0?`, opts, ans, why: `D = ${D}.`, trick: 'b² - 4ac.' } };
+            }
+            if (kind === 3) {
+                const m = rInt(2, 10), v = rInt(2, 8) * 2, ke = 0.5 * m * v * v;
+                const { opts, ans } = buildNumOpts(ke, [m * v, -10, 20, -20, 12, 8]);
+                return { sub: 'science', topic: `${state.className} • Physics KE`, hi: { q: `[${state.board}] ${m} kg वस्तु का वेग ${v} m/s हो तो KE?`, opts: opts.map(x => `${x} J`), ans, why: `KE = ½×${m}×${v}² = ${ke} J।`, trick: '½mv²।' }, en: { q: `[${state.board}] KE of ${m} kg at ${v} m/s?`, opts: opts.map(x => `${x} J`), ans, why: `KE = ${ke} J.`, trick: '½mv².' } };
+            }
+            if (kind === 4) {
+                const i = rInt(2, 8), r = rInt(3, 12), p = i * i * r;
+                const { opts, ans } = buildNumOpts(p, [i * r, -4, 10, -10, 8, 12]);
+                return { sub: 'science', topic: `${state.className} • Electricity`, hi: { q: `[${state.board}] I=${i} A, R=${r} Ω हो तो शक्ति (P=I²R)?`, opts: opts.map(x => `${x} W`), ans, why: `P = ${i}² × ${r} = ${p} W।`, trick: 'P = I²R।' }, en: { q: `[${state.board}] Power P for I=${i} A, R=${r} Ω?`, opts: opts.map(x => `${x} W`), ans, why: `P = ${p} W.`, trick: 'P = I²R.' } };
+            }
+            if (kind === 5) {
+                const el = ELEMENTS[rInt(0, ELEMENTS.length - 1)];
+                const { opts, ans } = buildNumOpts(el.z, [1, -1, 2, -2, 3, 4]);
+                return { sub: 'science', topic: `${state.className} • Chemistry`, hi: { q: `[${state.board}] ${el.hi} (${el.sym}) की परमाणु संख्या (Z)?`, opts, ans, why: `Z(${el.sym}) = ${el.z}, Mass ~${el.m} u।`, trick: `Z(${el.sym}) = ${el.z}।` }, en: { q: `[${state.board}] Atomic number of ${el.en} (${el.sym})?`, opts, ans, why: `Z = ${el.z}.`, trick: `Z(${el.sym}) = ${el.z}.` } };
+            }
+            const a = rInt(2, 9), x = rInt(3, 18), b = rInt(2, 15), c = a * x - b;
+            const { opts, ans } = buildNumOpts(x, [1, -1, 2, -2, 3, 4]);
+            return { sub: 'maths', topic: `${state.className} • Algebra`, hi: { q: `[${state.board}] ${a}x - ${b} = ${c}, तो x का मान?`, opts, ans, why: `${a}x = ${c + b} ⇒ x = ${x}।`, trick: 'पहले b जोड़ें।' }, en: { q: `[${state.board}] Solve ${a}x - ${b} = ${c}.`, opts, ans, why: `x = ${x}.`, trick: 'Add b first.' } };
+        }
+
+        function buildMatchPool(count) {
+            const pool = [], seen = new Set();
+            const add = (q) => { if (!seen.has(q.en.q)) { seen.add(q.en.q); pool.push(q); } };
+            state.liveTriviaPool.forEach(add);
+            HARD_STATIC_BANK.forEach(add);
+            let guard = 0;
+            while (pool.length < count && guard < 600) { guard++; add(generateProceduralHardQ()); }
+            return pool.sort(() => Math.random() - 0.5).slice(0, count);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__t);
+            window.__t = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        function showScreen(name) {
+            ['home', 'mcq', 'subjective', 'online-lobby', 'games', 'result'].forEach(s => {
+                document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            clearInterval(state.onlineTimerId);
+            clearGameTimer();
+            state.isOnline = false;
+            showScreen('home');
+            applyUI();
+            renderClassPills();
+        }
+
+        // UI & STATS SYNC
+        function updateStats() {
+            document.getElementById('stat-xp').textContent = String(state.xp);
+            document.getElementById('stat-streak').textContent = String(state.streak);
+            document.getElementById('stat-best').textContent = String(state.bestScore);
+            const strip = document.getElementById('earned-medals-strip');
+            if (strip) {
+                const { gold, silver, bronze } = state.medals;
+                if (gold + silver + bronze === 0) {
+                    strip.innerHTML = '';
+                } else {
+                    strip.innerHTML = `
+                        <span class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-full px-2 py-0.5 text-[11px] font-extrabold">🥇 ${gold}</span>
+                        <span class="bg-[#E2E8F0] border-2 border-[#1E293B] rounded-full px-2 py-0.5 text-[11px] font-extrabold">🥈 ${silver}</span>
+                        <span class="bg-[#FED7AA] border-2 border-[#1E293B] rounded-full px-2 py-0.5 text-[11px] font-extrabold">🥉 ${bronze}</span>
+                    `;
+                }
+            }
+            saveState();
+        }
+
+        function applyUI() {
+            const hi = state.lang === 'hi';
+            document.getElementById('hud-meta').textContent = `${state.board} • ${state.className} • ${hi ? 'हिंदी' : 'English'}`;
+            document.getElementById('hero-board-pill').textContent = `${state.board} • ${state.className}`;
+            document.getElementById('hero-unlim-pill').textContent = hi ? '∞ असीमित सवाल मोड' : '∞ Unlimited Mode';
+            document.getElementById('hero-title').textContent = hi ? 'आज बोर्ड परीक्षा की तैयारी पक्की करें!' : 'Master Your Board Exams Today!';
+            document.getElementById('hero-sub').textContent = hi
+                ? 'क्लास के अनुसार कठिन सवाल, ऑनलाइन रूम मैच, शायरी ट्रॉफी फ़ोटो, इंग्लिश वर्ड गेम्स और Gemini AI गुरुजी।'
+                : 'Class-wise hard MCQs, online room matches, Shayari Trophy PNG, English word games & Gemini AI Guruji.';
+            document.getElementById('lbl-settings').textContent = hi ? 'सेटिंग्स' : 'Settings';
+            document.getElementById('lbl-games-hdr').textContent = hi ? 'वर्ड गेम्स' : 'Word Games';
+            document.getElementById('lbl-live-sync').textContent = hi ? 'Live Update' : 'Live Sync';
+            document.getElementById('lbl-quick-class').textContent = hi ? '🏫 अपनी क्लास चुनें (Class-Wise Level)' : '🏫 Choose Your Class (Class-Wise Level)';
+            document.getElementById('card-50-title').textContent = hi ? '50-सवाल महा-मैच' : '50-Question Mega Match';
+            document.getElementById('card-50-desc').textContent = hi ? 'Verma Today स्तर • 40+ 🥇 • 30+ 🥈 • 25+ 🥉' : 'Verma Today Level • 40+ 🥇 • 30+ 🥈 • 25+ 🥉';
+            document.getElementById('card-subj-title').textContent = hi ? 'सब्जेक्टिव प्रैक्टिस' : 'Subjective Practice';
+            document.getElementById('card-subj-desc').textContent = hi ? 'लाइन्ड नोटबुक में लिखें व मॉडल उत्तर देखें' : 'Write on lined notebook & check model answers';
+            document.getElementById('card-onl-title').textContent = hi ? 'ऑनलाइन रूम मैच' : 'Online Room Match';
+            document.getElementById('card-onl-desc').textContent = hi ? '4-अंक कोड से दोस्तों के साथ स्पीड मुकाबला' : 'Speed battle with friends using 4-digit code';
+            document.getElementById('card-trophy-title').textContent = hi ? 'शायरी ट्रॉफी कार्ड' : 'Shayari Trophy Card';
+            document.getElementById('card-trophy-desc').textContent = hi ? 'जोश भरी शायरी वाला फ़ोटो डाउनलोड करें' : 'Download motivational Shayari PNG poster';
+            document.getElementById('card-games-title').textContent = hi ? 'बोर हो रहे हो? खेलते-खेलते इंग्लिश सीखो!' : 'Bored? Learn English While Playing!';
+            document.getElementById('btn-launch-games').textContent = hi ? 'गेम्स खेलें!' : 'Play Games!';
+            document.getElementById('guruji-fab-label').textContent = hi ? 'गुरुजी' : 'Guruji';
+            document.getElementById('lbl-download-trophy').textContent = hi ? 'फ़ोटो डाउनलोड करें (PNG)' : 'Download Photo (PNG)';
+
+            // Settings modal active states
+            document.getElementById('lang-btn-hi').className = 'tactile-btn py-2.5 font-display font-bold text-sm ' + (hi ? 'bg-[#F59E0B]' : 'bg-white');
+            document.getElementById('lang-btn-en').className = 'tactile-btn py-2.5 font-display font-bold text-sm ' + (!hi ? 'bg-[#F59E0B]' : 'bg-white');
+            ['JAC', 'CBSE', 'BSEB', 'UP'].forEach(b => {
+                const el = document.getElementById('board-btn-' + b);
+                if (el) el.className = 'tactile-btn py-2.5 font-display font-bold text-sm ' + (state.board === b ? 'bg-[#10B981] text-white' : 'bg-white');
+            });
+
+            const nameInput = document.getElementById('online-player-name');
+            if (nameInput && !nameInput.matches(':focus')) nameInput.value = state.playerName;
+
+            updateStats();
+            renderClassPills();
+        }
+
+        function renderClassPills() {
+            const makePills = (containerId) => {
+                const el = document.getElementById(containerId);
+                if (!el) return;
+                el.innerHTML = CLASSES.map(cls => `
+                    <button type="button" onclick="setClass('${cls}')" class="tactile-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-display font-bold ${state.className === cls ? 'bg-[#4F46E5] text-white' : 'bg-white'}">
+                        ${cls}
+                    </button>
+                `).join('');
+            };
+            makePills('home-class-pills');
+            makePills('modal-class-pills');
+        }
+
+        // SETTINGS MODAL
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            renderClassPills();
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+        function setLanguage(lang) {
+            state.lang = lang;
+            applyUI();
+            if (state.gurujiOpen) renderGurujiAll();
+            if (!document.getElementById('screen-mcq').classList.contains('hidden')) renderMcqQuestion();
+            if (!document.getElementById('screen-games').classList.contains('hidden')) renderGameStage();
+            if (!document.getElementById('screen-subjective').classList.contains('hidden')) openSubjectiveScreen();
+            showToast(lang === 'hi' ? 'भाषा: हिंदी सेट हुई' : 'Language: English set');
+        }
+        function setBoard(board) {
+            state.board = board;
+            applyUI();
+            showToast(`${board} Board`);
+        }
+        function setClass(cls) {
+            state.className = cls;
+            applyUI();
+            showToast(cls);
+        }
+
+        // 50-QUESTION MCQ & ONLINE MATCH
+        function start50Match() {
+            clearInterval(state.onlineTimerId);
+            state.isOnline = false;
+            state.questions = buildMatchPool(50);
+            state.qIndex = 0;
+            state.correctCount = 0;
+            state.wrongTopics = [];
+            state.answered = false;
+            document.getElementById('online-live-strip').classList.add('hidden');
+            showScreen('mcq');
+            renderMcqQuestion();
+        }
+
+        function openOnlineLobby() {
+            document.getElementById('host-room-code').textContent = state.roomCode;
+            document.getElementById('online-player-name').value = state.playerName;
+            showScreen('online-lobby');
+        }
+
+        function regenerateRoomCode() {
+            state.roomCode = String(rInt(1000, 9999));
+            document.getElementById('host-room-code').textContent = state.roomCode;
+            showToast(state.lang === 'hi' ? `नया रूम कोड: ${state.roomCode}` : `New Room Code: ${state.roomCode}`);
+        }
+
+        function applyJoinRoomCode() {
+            const val = document.getElementById('join-room-input').value.trim();
+            if (!/^\d{4}$/.test(val)) {
+                showToast(state.lang === 'hi' ? 'कृपया 4-अंकों का सही कोड डालें' : 'Enter a valid 4-digit code');
+                return;
+            }
+            state.roomCode = val;
+            document.getElementById('host-room-code').textContent = val;
+            showToast(state.lang === 'hi' ? `✅ रूम ${val} से जुड़ गए!` : `✅ Joined room ${val}!`);
+        }
+
+        function startOnlineMatch() {
+            const nm = document.getElementById('online-player-name').value.trim();
+            if (nm) state.playerName = nm;
+            saveState();
+            state.isOnline = true;
+            state.questions = buildMatchPool(15);
+            state.qIndex = 0;
+            state.correctCount = 0;
+            state.wrongTopics = [];
+            state.answered = false;
+            state.matchStart = Date.now();
+            state.rivals = [
+                { name: 'Priya', score: 0 },
+                { name: 'Rohan', score: 0 },
+                { name: 'Ananya', score: 0 }
+            ];
+            document.getElementById('online-live-strip').classList.remove('hidden');
+            clearInterval(state.onlineTimerId);
+            state.onlineTimerId = setInterval(() => {
+                const sec = Math.floor((Date.now() - state.matchStart) / 1000);
+                document.getElementById('online-timer').textContent = `⏱️ ${sec}s`;
+                if (sec % 7 === 0 && sec > 0) {
+                    const pick = state.rivals[rInt(0, state.rivals.length - 1)];
+                    if (pick.score < state.questions.length) pick.score++;
+                    renderOnlineLeaderboard();
+                }
+            }, 1000);
+            showScreen('mcq');
+            renderOnlineLeaderboard();
+            renderMcqQuestion();
+        }
+
+        function renderOnlineLeaderboard() {
+            const all = [{ name: `${state.playerName} (You)`, score: state.correctCount }, ...state.rivals]
+                .sort((a, b) => b.score - a.score);
+            document.getElementById('online-leaderboard-rows').innerHTML = all.map((p, idx) => `
+                <div class="bg-white border-2 border-[#1E293B] rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                    <span class="truncate">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🎯'} ${p.name}</span>
+                    <span class="font-display font-bold text-[#4F46E5]">${p.score}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderMcqQuestion() {
+            const q = state.questions[state.qIndex];
+            if (!q) return;
+            const hi = state.lang === 'hi';
+            const c = hi ? q.hi : q.en;
+            const total = state.questions.length;
+            state.answered = false;
+
+            document.getElementById('mcq-progress-bar').style.width = `${((state.qIndex + 1) / total) * 100}%`;
+            document.getElementById('mcq-counter').textContent = hi ? `सवाल ${state.qIndex + 1} / ${total}` : `Q ${state.qIndex + 1} / ${total}`;
+            document.getElementById('mcq-meta-badge').textContent = `${state.board} • ${state.className} • ${q.topic}`;
+            document.getElementById('mcq-score-badge').textContent = hi ? `सही: ${state.correctCount} | 🔥 ${state.streak}` : `Correct: ${state.correctCount} | 🔥 ${state.streak}`;
+            document.getElementById('mcq-question-text').textContent = c.q;
+
+            document.getElementById('mcq-correct-box').classList.add('hidden');
+            document.getElementById('mcq-wrong-box').classList.add('hidden');
+            document.getElementById('btn-next-mcq').classList.add('hidden');
+
+            document.getElementById('mcq-options').innerHTML = c.opts.map((opt, idx) => `
+                <button type="button" id="opt-${idx}" onclick="selectMcqOption(${idx})" class="tactile-btn bg-white px-4 py-3.5 text-left font-bold text-sm sm:text-base flex items-center gap-3">
+                    <span class="w-7 h-7 shrink-0 rounded-full border-2 border-[#1E293B] bg-[#FEF3C7] flex items-center justify-center font-display font-bold text-xs">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            if (state.gurujiOpen) updateGurujiActiveHint();
+        }
+
+        function selectMcqOption(idx) {
+            if (state.answered) return;
+            state.answered = true;
+            const q = state.questions[state.qIndex];
+            const hi = state.lang === 'hi';
+            const c = hi ? q.hi : q.en;
+
+            c.opts.forEach((_, i) => {
+                const btn = document.getElementById('opt-' + i);
+                if (!btn) return;
+                btn.disabled = true;
+                if (i === c.ans) btn.className = 'tactile-btn bg-[#10B981] text-white px-4 py-3.5 text-left font-bold text-sm sm:text-base flex items-center gap-3';
+                else if (i === idx && idx !== c.ans) btn.className = 'tactile-btn bg-[#F43F5E] text-white px-4 py-3.5 text-left font-bold text-sm sm:text-base flex items-center gap-3';
+            });
+
+            if (idx === c.ans) {
+                state.correctCount++;
+                state.xp += 10;
+                state.streak++;
+                document.getElementById('mcq-correct-title').textContent = hi ? 'एकदम सही! +10 XP' : 'Spot On! +10 XP';
+                document.getElementById('mcq-correct-sub').textContent = hi ? 'शानदार पकड़ है!' : 'Keep this streak alive!';
+                document.getElementById('mcq-correct-box').classList.remove('hidden');
+                burstConfetti();
+            } else {
+                state.streak = 0;
+                state.wrongTopics.push(q.topic);
+                document.getElementById('wrong-heading').textContent = hi ? 'रुको, कॉन्सेप्ट समझो!' : 'Hold on, check the concept!';
+                document.getElementById('wrong-why').textContent = c.why;
+                document.getElementById('wrong-trick').textContent = c.trick;
+                document.getElementById('mcq-wrong-box').classList.remove('hidden');
+            }
+
+            if (state.isOnline) renderOnlineLeaderboard();
+            document.getElementById('mcq-score-badge').textContent = hi ? `सही: ${state.correctCount} | 🔥 ${state.streak}` : `Correct: ${state.correctCount} | 🔥 ${state.streak}`;
+            updateStats();
+
+            const nextBtn = document.getElementById('btn-next-mcq');
+            document.getElementById('lbl-next-mcq').textContent = state.qIndex + 1 >= state.questions.length
+                ? (hi ? 'रिजल्ट व मेडल देखें 🏆' : 'View Result & Medal 🏆')
+                : (hi ? 'अगला सवाल 👉' : 'Next Question 👉');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextMcqQuestion() {
+            if (state.qIndex + 1 >= state.questions.length) {
+                finishMatch();
+                return;
+            }
+            state.qIndex++;
+            renderMcqQuestion();
+        }
+
+        function finishMatch() {
+            clearInterval(state.onlineTimerId);
+            const hi = state.lang === 'hi';
+            const total = state.questions.length;
+            const acc = Math.round((state.correctCount / total) * 100);
+            if (state.correctCount > state.bestScore) state.bestScore = state.correctCount;
+
+            let medal = '🎯', rank = hi ? 'अच्छी कोशिश!' : 'Good Effort!';
+            if (total >= 50) {
+                if (state.correctCount >= 40) { medal = '🥇'; rank = hi ? 'प्रथम स्थान (Gold Medal)!' : 'First Place (Gold Medal)!'; state.medals.gold++; }
+                else if (state.correctCount >= 30) { medal = '🥈'; rank = hi ? 'द्वितीय स्थान (Silver Medal)!' : 'Second Place (Silver Medal)!'; state.medals.silver++; }
+                else if (state.correctCount >= 25) { medal = '🥉'; rank = hi ? 'तृतीय स्थान (Bronze Medal)!' : 'Third Place (Bronze Medal)!'; state.medals.bronze++; }
+            } else {
+                if (acc >= 80) { medal = '🥇'; rank = hi ? 'रूम विजेता (Champion)!' : 'Room Champion!'; state.medals.gold++; }
+                else if (acc >= 60) { medal = '🥈'; rank = hi ? 'शानदार प्रदर्शन!' : 'Great Finish!'; state.medals.silver++; }
+            }
+
+            updateStats();
+            document.getElementById('res-medal').textContent = medal;
+            document.getElementById('res-rank-title').textContent = rank;
+            document.getElementById('res-summary').textContent = `${state.board} • ${state.className}${state.isOnline ? ' • Room ' + state.roomCode : ''}`;
+            document.getElementById('res-score').textContent = `${state.correctCount}/${total}`;
+            document.getElementById('res-acc').textContent = `${acc}%`;
+            document.getElementById('res-xp').textContent = `+${state.correctCount * 10}`;
+
+            const uniqueWeak = [...new Set(state.wrongTopics)].slice(0, 6);
+            document.getElementById('res-weak-heading').textContent = hi ? '📌 दोहराने योग्य टॉपिक्स:' : '📌 Topics to Revise:';
+            document.getElementById('res-weak-list').innerHTML = uniqueWeak.length
+                ? uniqueWeak.map(t => `<li>${t}</li>`).join('')
+                : `<li>${hi ? 'वाह! एक भी गलत सवाल नहीं!' : 'Amazing! Zero wrong topics!'}</li>`;
+
+            showScreen('result');
+            drawTrophyCanvas(medal, rank, `${state.correctCount}/${total}`);
+            if (acc >= 50) burstConfetti();
+        }
+
+        // SUBJECTIVE PRACTICE
+        function openSubjectiveScreen() {
+            const hi = state.lang === 'hi';
+            document.getElementById('subj-badge').textContent = hi ? '✍️ सब्जेक्टिव प्रैक्टिस' : '✍️ Subjective Practice';
+            document.getElementById('subjective-list').innerHTML = SUBJECTIVE_BANK.map((it, idx) => `
+                <div class="tactile-card p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="bg-[#F59E0B] border-2 border-[#1E293B] rounded-full px-3 py-0.5 text-xs font-black">${it.marks}</span>
+                        <span class="text-xs font-bold text-slate-500">${state.board} • ${state.className}</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg">${hi ? it.qHi : it.qEn}</div>
+                    <textarea rows="4" class="notebook-lines w-full text-sm font-bold focus:outline-none" placeholder="${hi ? 'अपना उत्तर यहाँ लिखें...' : 'Write your answer here...'}"></textarea>
+                    <button type="button" onclick="document.getElementById('subj-ans-${idx}').classList.toggle('hidden')" class="tactile-btn bg-[#4F46E5] text-white px-4 py-2 text-xs font-display font-bold">
+                        👀 ${hi ? 'मॉडल उत्तर देखें / छिपाएं' : 'Show / Hide Model Answer'}
+                    </button>
+                    <div id="subj-ans-${idx}" class="hidden sticky-note p-3.5 text-xs sm:text-sm font-bold whitespace-pre-line">${hi ? it.aHi : it.aEn}</div>
+                </div>
+            `).join('');
+            showScreen('subjective');
+        }
+
+        // SHAYARI TROPHY PNG CARD
+        function openStandaloneTrophy() {
+            const hi = state.lang === 'hi';
+            document.getElementById('res-medal').textContent = '🏆';
+            document.getElementById('res-rank-title').textContent = hi ? 'शायरी ट्रॉफी कार्ड' : 'Shayari Trophy Card';
+            document.getElementById('res-summary').textContent = `${state.playerName} • ${state.board} • ${state.className}`;
+            document.getElementById('res-score').textContent = `${state.bestScore}/50`;
+            document.getElementById('res-acc').textContent = `${Math.min(100, Math.round((state.bestScore / 50) * 100))}%`;
+            document.getElementById('res-xp').textContent = `${state.xp}`;
+            document.getElementById('res-weak-list').innerHTML = `<li>${hi ? 'लगातार मेहनत से हर मुकाम हासिल होगा!' : 'Consistent effort unlocks every milestone!'}</li>`;
+            showScreen('result');
+            drawTrophyCanvas('🏆', hi ? 'पढ़ाई विजेता' : 'Study Champion', `Best: ${state.bestScore}/50`);
+        }
+
+        function drawTrophyCanvas(medal, title, scoreLabel) {
+            const canvas = document.getElementById('trophy-canvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#0F172A');
+            grad.addColorStop(0.55, '#1E1B4B');
+            grad.addColorStop(1, '#312E81');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(24, 24, w - 48, h - 48);
+
+            ctx.fillStyle = '#F59E0B';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PADHLE (पढ़ले) — WINNER TROPHY CARD', w / 2, 86);
+
+            ctx.font = '88px sans-serif';
+            ctx.fillText(medal, w / 2, 188);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 40px sans-serif';
+            ctx.fillText(state.playerName, w / 2, 250);
+
+            ctx.fillStyle = '#FDE68A';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(`${title}  •  ${scoreLabel}`, w / 2, 294);
+
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`${state.board} • ${state.className} • XP: ${state.xp}`, w / 2, 332);
+
+            const lines = (state.lang === 'hi' ? SHAYARI.hi : SHAYARI.en).split('\n');
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = 'bold 24px sans-serif';
+            lines.forEach((line, i) => ctx.fillText(line, w / 2, 412 + i * 38));
+        }
+
+        function downloadTrophyPhoto() {
+            const canvas = document.getElementById('trophy-canvas');
+            const link = document.createElement('a');
+            link.download = `PadhLe-Trophy-${state.playerName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast(state.lang === 'hi' ? '✅ ट्रॉफी फ़ोटो डाउनलोड हो गई!' : '✅ Trophy PNG downloaded!');
+        }
+
+        // STUDY GAMES ARCADE (4 FUN MINI-GAMES)
+        function clearGameTimer() {
+            if (state.gameTimerId) {
+                clearInterval(state.gameTimerId);
+                state.gameTimerId = null;
+            }
+        }
+
+        function openGamesArcade() {
+            showScreen('games');
+            switchGame(state.activeGame || 'balloon');
+        }
+
+        function switchGame(g) {
+            clearGameTimer();
+            state.activeGame = g;
+            state.gameIndex = 0;
+            state.gameCombo = 0;
+            state.gameScore = 0;
+            state.matchSelected = null;
+            state.matchMatched = [];
+            state.emojiInput = '';
+            ['balloon', 'match', 'spell', 'emoji'].forEach(k => {
+                const el = document.getElementById('gtab-' + k);
+                if (el) el.className = 'tactile-btn shrink-0 px-3.5 py-2 text-xs sm:text-sm font-display font-bold ' + (k === g ? 'bg-[#F59E0B]' : 'bg-white');
+            });
+            renderGameStage();
+        }
+
+        function renderGameStage() {
+            clearGameTimer();
+            const stage = document.getElementById('game-stage');
+            const hi = state.lang === 'hi';
+            const g = state.activeGame;
+
+            if (g === 'balloon') {
+                const item = WORD_GAMES.balloon[state.gameIndex % WORD_GAMES.balloon.length];
+                const colors = ['bg-[#F43F5E] text-white', 'bg-[#4F46E5] text-white', 'bg-[#10B981] text-white', 'bg-[#F59E0B] text-[#1E293B]'];
+                const shuffled = [...item.opts].sort(() => Math.random() - 0.5);
+                stage.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                        <span class="bg-[#FDF2F8] border-2 border-[#1E293B] rounded-full px-3 py-1">🎈 ${hi ? 'शब्द फोड़ो' : 'Balloon Pop'}</span>
+                        <span class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-full px-3 py-1">🔥 Combo: ${state.gameCombo} | Score: ${state.gameScore}</span>
+                    </div>
+                    <div class="bg-[#EEF2FF] border-[2.5px] border-[#1E293B] rounded-2xl p-4 text-center">
+                        <div class="text-[11px] font-black text-slate-500 uppercase">${hi ? 'सही इंग्लिश गुब्बारा फोड़ें!' : 'Pop the matching English balloon!'}</div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-[#1E293B] mt-1">${hi ? item.hi : item.en}</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 sm:gap-5 py-4 min-h-[210px] items-center justify-items-center bg-gradient-to-t from-[#E0F2FE]/60 to-[#FFFBF2] border-2 border-dashed border-[#1E293B]/30 rounded-2xl px-3">
+                        ${shuffled.map((opt, idx) => `
+                            <button type="button" onclick="popBalloon(this, '${opt}', '${item.ans}')" class="balloon-btn tactile-btn ${colors[idx % colors.length]} w-full max-w-[165px] h-24 sm:h-28 font-display font-bold text-sm sm:text-base shadow-lg flex items-center justify-center px-2">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" onclick="switchGame('balloon')" class="tactile-btn w-full bg-white py-2.5 text-xs sm:text-sm font-display font-bold">🔄 ${hi ? 'फिर से खेलें' : 'Play Again'}</button>
+                `;
+                return;
+            }
+
+            if (g === 'match') {
+                const pairs = WORD_GAMES.match;
+                state.gameTimeLeft = 60;
+                state.matchSelected = null;
+                state.matchMatched = [];
+                const cards = [];
+                pairs.forEach((p, idx) => {
+                    cards.push({ id: `en-${idx}`, pairId: idx, label: p.en, side: 'EN' });
+                    cards.push({ id: `hi-${idx}`, pairId: idx, label: p.hi, side: 'HI' });
+                });
+                cards.sort(() => Math.random() - 0.5);
+                stage.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                        <span class="bg-[#D1FAE5] border-2 border-[#1E293B] rounded-full px-3 py-1">⚡ ${hi ? 'तेज़ जोड़ी मिलाओ' : 'Fast Word Match'}</span>
+                        <span id="match-timer" class="bg-[#FEE2E2] border-2 border-[#1E293B] rounded-full px-3 py-1 text-[#F43F5E]">⏱️ 60s</span>
+                        <span id="match-combo" class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-full px-3 py-1">🔥 ${state.gameCombo}x</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-600 text-center">${hi ? 'एक इंग्लिश कार्ड और उसका सही हिंदी कार्ड टैप करें!' : 'Tap an English card and its matching Hindi card!'}</p>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5" id="match-grid">
+                        ${cards.map(c => `
+                            <button type="button" id="mcard-${c.id}" onclick="tapMatchCard('${c.id}', ${c.pairId})" class="tactile-btn bg-white min-h-[68px] p-2 font-display font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-0.5">
+                                <span class="text-[9px] font-black opacity-50">${c.side}</span>
+                                <span>${c.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" onclick="switchGame('match')" class="tactile-btn w-full bg-white py-2.5 text-xs sm:text-sm font-display font-bold">🔄 ${hi ? 'नया गेम' : 'Play Again'}</button>
+                `;
+                state.gameTimerId = setInterval(() => {
+                    state.gameTimeLeft--;
+                    const el = document.getElementById('match-timer');
+                    if (el) el.textContent = `⏱️ ${state.gameTimeLeft}s`;
+                    if (state.gameTimeLeft <= 0) {
+                        clearGameTimer();
+                        showToast(hi ? '⏰ समय समाप्त! फिर से खेलें!' : '⏰ Time up! Try again!');
+                    }
+                }, 1000);
+                return;
+            }
+
+            if (g === 'spell') {
+                const item = WORD_GAMES.spell[state.gameIndex % WORD_GAMES.spell.length];
+                state.gameTimeLeft = 100;
+                stage.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                        <span class="bg-[#EEF2FF] border-2 border-[#1E293B] rounded-full px-3 py-1">⚔️ ${hi ? 'स्पेलिंग जंग' : 'Spelling Battle'}</span>
+                        <span class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-full px-3 py-1">Score: ${state.gameScore} | 🔥 ${state.gameCombo}</span>
+                    </div>
+                    <div class="w-full h-4 bg-white border-2 border-[#1E293B] rounded-full overflow-hidden p-0.5">
+                        <div id="spell-fuse" class="h-full bg-[#F43F5E] rounded-full transition-all duration-100" style="width:100%"></div>
+                    </div>
+                    <div class="bg-[#FEF3C7] border-[2.5px] border-[#1E293B] rounded-2xl p-4 text-center">
+                        <div class="text-[11px] font-black text-slate-600">${hi ? 'सही स्पेलिंग चुनें (फ़्यूज़ खत्म होने से पहले!):' : 'Pick the exact spelling before the fuse runs out!'}</div>
+                        <div class="font-display text-2xl font-bold mt-1">${hi ? item.hintHi : item.hintEn}</div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${item.opts.map(o => `
+                            <button type="button" onclick="checkSpellBattle('${o}', '${item.ans}')" class="tactile-btn bg-white p-4 font-display font-bold text-base tracking-wide">
+                                ${o}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" onclick="switchGame('spell')" class="tactile-btn w-full bg-white py-2.5 text-xs sm:text-sm font-display font-bold">🔄 ${hi ? 'फिर से शुरू करें' : 'Play Again'}</button>
+                `;
+                state.gameTimerId = setInterval(() => {
+                    state.gameTimeLeft -= 2;
+                    const bar = document.getElementById('spell-fuse');
+                    if (bar) bar.style.width = `${Math.max(0, state.gameTimeLeft)}%`;
+                    if (state.gameTimeLeft <= 0) {
+                        clearGameTimer();
+                        showToast(hi ? `⏰ समय खत्म! सही स्पेलिंग: ${item.ans}` : `⏰ Time up! Answer: ${item.ans}`);
+                        state.gameCombo = 0;
+                        state.gameIndex++;
+                        setTimeout(renderGameStage, 900);
+                    }
+                }, 160);
+                return;
+            }
+
+            // EMOJI GUESS SPRINT WITH TAP-TO-PLACE TILES
+            const item = WORD_GAMES.emoji[state.gameIndex % WORD_GAMES.emoji.length];
+            const ans = item.ans;
+            if (!state.emojiInput) state.emojiInput = '';
+            const extra = 'AEIRSTNOPL'.split('');
+            const tiles = [...ans.split(''), extra[state.gameIndex % extra.length], extra[(state.gameIndex + 3) % extra.length]].sort(() => Math.random() - 0.5);
+            stage.innerHTML = `
+                <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                    <span class="bg-[#FEF3C7] border-2 border-[#1E293B] rounded-full px-3 py-1">🧩 ${hi ? 'इमोजी पहेली' : 'Emoji Guess Sprint'}</span>
+                    <span class="bg-[#D1FAE5] border-2 border-[#1E293B] rounded-full px-3 py-1">Score: ${state.gameScore}</span>
+                </div>
+                <div class="bg-gradient-to-br from-[#FEF3C7] to-[#FDF2F8] border-[2.5px] border-[#1E293B] rounded-2xl p-5 text-center space-y-2">
+                    <div class="text-4xl sm:text-5xl tracking-widest">${item.emojis}</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-700">${hi ? item.hintHi : item.hintEn} (${ans.length} letters)</div>
+                </div>
+                <div id="emoji-slots" class="min-h-[52px] bg-[#FFFDF7] border-[2.5px] border-[#1E293B] rounded-2xl px-3 py-2 flex items-center justify-center flex-wrap gap-1.5 font-display text-xl font-bold tracking-widest text-[#4F46E5]">
+                    ${state.emojiInput || (hi ? 'नीचे के अक्षर टैप करें' : 'Tap letters below')}
+                </div>
+                <div class="flex flex-wrap justify-center gap-2">
+                    ${tiles.map(ch => `
+                        <button type="button" onclick="tapEmojiTile('${ch}', '${ans}')" class="tactile-btn bg-white w-11 h-11 font-display font-bold text-base">${ch}</button>
+                    `).join('')}
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="revealEmojiHint('${ans}')" class="tactile-btn bg-[#FEF08A] py-2.5 text-xs font-display font-bold">💡 ${hi ? 'हिंट' : 'Hint'}</button>
+                    <button type="button" onclick="clearEmojiInput()" class="tactile-btn bg-[#FEE2E2] py-2.5 text-xs font-display font-bold">⌫ ${hi ? 'साफ़' : 'Clear'}</button>
+                    <button type="button" onclick="switchGame('emoji')" class="tactile-btn bg-white py-2.5 text-xs font-display font-bold">🔄 ${hi ? 'नया' : 'New'}</button>
+                </div>
+            `;
+        }
+
+        function popBalloon(btn, chosen, ans) {
+            const hi = state.lang === 'hi';
+            if (chosen === ans) {
+                btn.classList.add('animate-pop');
+                state.gameCombo++;
+                const gain = 10 + state.gameCombo * 2;
+                state.gameScore += gain;
+                state.xp += gain;
+                state.streak++;
+                updateStats();
+                burstConfetti();
+                showToast(hi ? `🎈 धमाका! +${gain} XP` : `🎈 Popped! +${gain} XP`);
+                state.gameIndex++;
+                setTimeout(renderGameStage, 350);
+            } else {
+                state.gameCombo = 0;
+                btn.disabled = true;
+                btn.style.opacity = '0.35';
+                showToast(hi ? '❌ दूसरा गुब्बारा फोड़ें!' : '❌ Try another balloon!');
+            }
+        }
+
+        function tapMatchCard(id, pairId) {
+            if (state.matchMatched.includes(pairId)) return;
+            const btn = document.getElementById('mcard-' + id);
+            if (!btn) return;
+            if (!state.matchSelected) {
+                state.matchSelected = { id, pairId, btn };
+                btn.classList.add('bg-[#FEF08A]');
+                return;
+            }
+            if (state.matchSelected.id === id) {
+                btn.classList.remove('bg-[#FEF08A]');
+                state.matchSelected = null;
+                return;
+            }
+            if (state.matchSelected.pairId === pairId) {
+                state.matchMatched.push(pairId);
+                state.gameCombo++;
+                state.xp += 15;
+                state.gameScore += 15;
+                state.matchSelected.btn.classList.remove('bg-[#FEF08A]');
+                state.matchSelected.btn.classList.add('bg-[#10B981]', 'text-white', 'animate-match-glow');
+                btn.classList.add('bg-[#10B981]', 'text-white', 'animate-match-glow');
+                state.matchSelected.btn.disabled = true;
+                btn.disabled = true;
+                state.matchSelected = null;
+                const comboEl = document.getElementById('match-combo');
+                if (comboEl) comboEl.textContent = `🔥 ${state.gameCombo}x`;
+                updateStats();
+                burstConfetti();
+                if (state.matchMatched.length === WORD_GAMES.match.length) {
+                    clearGameTimer();
+                    showToast(state.lang === 'hi' ? '🏆 सभी जोड़ियाँ मिल गईं! शानदार!' : '🏆 All pairs matched!');
+                }
+            } else {
+                state.gameCombo = 0;
+                const comboEl = document.getElementById('match-combo');
+                if (comboEl) comboEl.textContent = '🔥 0x';
+                const prev = state.matchSelected.btn;
+                prev.classList.remove('bg-[#FEF08A]');
+                prev.classList.add('bg-[#FEE2E2]');
+                btn.classList.add('bg-[#FEE2E2]');
+                setTimeout(() => {
+                    prev.classList.remove('bg-[#FEE2E2]');
+                    btn.classList.remove('bg-[#FEE2E2]');
+                }, 300);
+                state.matchSelected = null;
+            }
+        }
+
+        function checkSpellBattle(chosen, ans) {
+            clearGameTimer();
+            const hi = state.lang === 'hi';
+            if (chosen === ans) {
+                state.gameCombo++;
+                state.gameScore += 20;
+                state.xp += 20;
+                updateStats();
+                burstConfetti();
+                showToast(hi ? '⚔️ बिल्कुल सही स्पेलिंग! +20 XP' : '⚔️ Perfect spelling! +20 XP');
+            } else {
+                state.gameCombo = 0;
+                showToast(hi ? `❌ सही स्पेलिंग: ${ans}` : `❌ Correct: ${ans}`);
+            }
+            state.gameIndex++;
+            setTimeout(renderGameStage, 650);
+        }
+
+        function tapEmojiTile(ch, ans) {
+            if (state.emojiInput.length >= ans.length) return;
+            state.emojiInput += ch;
+            const slot = document.getElementById('emoji-slots');
+            if (slot) slot.textContent = state.emojiInput;
+            if (state.emojiInput === ans) {
+                state.gameScore += 25;
+                state.xp += 25;
+                state.streak++;
+                updateStats();
+                burstConfetti();
+                showToast(state.lang === 'hi' ? '🎉 सही शब्द! +25 XP' : '🎉 Solved! +25 XP');
+                state.emojiInput = '';
+                state.gameIndex++;
+                setTimeout(renderGameStage, 550);
+            } else if (state.emojiInput.length === ans.length) {
+                showToast(state.lang === 'hi' ? '❌ गलत क्रम, फिर कोशिश करें!' : '❌ Wrong order, try again!');
+                setTimeout(clearEmojiInput, 450);
+            }
+        }
+
+        function revealEmojiHint(ans) {
+            const nextLen = Math.min(ans.length, state.emojiInput.length + 1);
+            state.emojiInput = ans.slice(0, nextLen);
+            const slot = document.getElementById('emoji-slots');
+            if (slot) slot.textContent = state.emojiInput;
+            if (state.emojiInput === ans) {
+                showToast(state.lang === 'hi' ? `💡 शब्द: ${ans}` : `💡 Word: ${ans}`);
+                state.emojiInput = '';
+                state.gameIndex++;
+                setTimeout(renderGameStage, 700);
+            }
+        }
+
+        function clearEmojiInput() {
+            state.emojiInput = '';
+            const slot = document.getElementById('emoji-slots');
+            if (slot) slot.textContent = state.lang === 'hi' ? 'नीचे के अक्षर टैप करें' : 'Tap letters below';
+        }
+
+        // GURUJI 4-TAB ASSISTANT WITH GEMINI AI
+        function setGurujiOpen(open) {
+            state.gurujiOpen = Boolean(open);
+            document.getElementById('guruji-drawer').classList.toggle('hidden', !state.gurujiOpen);
+            document.getElementById('guruji-fab').setAttribute('aria-expanded', String(state.gurujiOpen));
+            if (state.gurujiOpen) renderGurujiAll();
+        }
+        function openGurujiWithTab(tab) { setGurujiOpen(true); switchGurujiTab(tab); }
+        function switchGurujiTab(t) {
+            state.gurujiTab = t;
+            ['ai', 'hints', 'formulas', 'notes'].forEach(k => {
+                document.getElementById('gpanel-' + k).classList.toggle('hidden', k !== t);
+                const btn = document.getElementById('gtab-' + k);
+                btn.classList.toggle('bg-[#FEF08A]', k === t);
+                btn.classList.toggle('bg-white', k !== t);
+            });
+        }
+        function setGurujiFilter(f) {
+            state.gurujiFilter = f;
+            ['all', 'maths', 'science'].forEach(k => { document.getElementById('gfilt-' + k).className = 'px-2.5 py-1 rounded-full border-2 border-[#1E293B] text-[11px] ' + (k === f ? 'bg-[#F59E0B]' : 'bg-white'); });
+            renderGurujiAll();
+        }
+        function setFormulaFilter(f) {
+            state.formulaFilter = f;
+            ['all', 'maths', 'physics', 'chemistry'].forEach(k => { document.getElementById('ffilt-' + k).className = 'px-2.5 py-1 rounded-full border-2 border-[#1E293B] text-[11px] ' + (k === f ? 'bg-[#F59E0B]' : 'bg-white'); });
+            renderGurujiAll();
+        }
+        function updateGurujiActiveHint() {
+            const hi = state.lang === 'hi', body = document.getElementById('guruji-active-body');
+            if (!document.getElementById('screen-mcq').classList.contains('hidden') && state.questions[state.qIndex]) {
+                const c = hi ? state.questions[state.qIndex].hi : state.questions[state.qIndex].en;
+                body.textContent = `${c.trick} — ${c.why}`;
+            } else body.textContent = hi ? 'मैच शुरू करें या नीचे के प्रश्न बैंक से किसी सवाल पर टैप करें।' : 'Start a match or tap any question below.';
+        }
+        function renderGurujiAll() {
+            const hi = state.lang === 'hi';
+            updateGurujiActiveHint();
+            const qFiltered = HARD_STATIC_BANK.filter(it => state.gurujiFilter === 'all' || it.sub === state.gurujiFilter);
+            document.getElementById('guruji-qbank-list').innerHTML = qFiltered.map((it, i) => {
+                const c = hi ? it.hi : it.en;
+                return `<button type="button" onclick="document.getElementById('gqa-${i}').classList.toggle('hidden')" class="w-full text-left bg-white border-2 border-[#1E293B] rounded-xl p-2.5 space-y-1"><div>${c.q}</div><div id="gqa-${i}" class="hidden text-[11px] text-[#10B981] font-extrabold">Hint: ${c.trick} | Ans: ${c.opts[c.ans]}</div></button>`;
+            }).join('');
+            const fFiltered = FORMULAS.filter(f => state.formulaFilter === 'all' || f.cat === state.formulaFilter);
+            document.getElementById('guruji-formula-list').innerHTML = fFiltered.map(f => `<div class="bg-white border-2 border-[#1E293B] rounded-xl p-2.5 flex items-center justify-between gap-2"><div><div class="text-[10px] uppercase text-slate-500">${f.cat}</div><div>${f.name}</div></div><div class="font-mono text-xs bg-[#FEF3C7] border border-[#1E293B] rounded-lg px-2 py-1">${f.eq}</div></div>`).join('');
+            document.getElementById('guruji-notes-list').innerHTML = NOTES.map(n => `<div class="sticky-note p-3">${hi ? n.hi : n.en}</div>`).join('');
+        }
+
+        function appendChatBubble(role, text) {
+            const log = document.getElementById('guruji-chat-log');
+            const div = document.createElement('div');
+            div.className = role === 'user'
+                ? 'bg-[#4F46E5] text-white border-2 border-[#1E293B] rounded-2xl p-2.5 ml-6'
+                : 'bg-white border-2 border-[#1E293B] rounded-2xl p-2.5 mr-4 whitespace-pre-line';
+            div.textContent = text;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+            return div;
+        }
+
+        async function callGeminiGuruji(promptText) {
+            const activeQ = (!document.getElementById('screen-mcq').classList.contains('hidden') && state.questions[state.qIndex])
+                ? (state.lang === 'hi' ? state.questions[state.qIndex].hi.q : state.questions[state.qIndex].en.q)
+                : '';
+            const systemPrompt = `You are Guruji, a warm, encouraging Indian school teacher for ${state.board} ${state.className}. Reply in ${state.lang === 'hi' ? 'Hindi (Devanagari)' : 'English'}. Keep explanations clear, concise, and exam-focused.`;
+            const fullQuery = activeQ ? `Active Question: ${activeQ}\nStudent asks: ${promptText}` : promptText;
+            const apiKey = '';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: fullQuery }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] }
+                        })
+                    });
+                    if (!res.ok) throw new Error('API status ' + res.status);
+                    const data = await res.json();
+                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (reply) return reply;
+                } catch (_) {
+                    if (attempt < 2) await new Promise(r => setTimeout(r, delay *= 2));
+                }
+            }
+            return state.lang === 'hi'
+                ? 'बेटा, अभी नेटवर्क से सीधा उत्तर नहीं आ पाया — पर नियम याद रखो: पहले दिया गया सूत्र लिखो, मान रखो और यूनिट ज़रूर लिखो!'
+                : 'Could not reach AI right now — remember to write the formula first, substitute values carefully, and include units!';
+        }
+
+        async function sendGeminiMessage(text) {
+            const clean = (text || '').trim();
+            if (!clean) return;
+            appendChatBubble('user', clean);
+            const pending = appendChatBubble('ai', '🦉 गुरुजी सोच रहे हैं...');
+            const reply = await callGeminiGuruji(clean);
+            pending.textContent = reply;
+        }
+
+        function sendGeminiPreset(preset) {
+            switchGurujiTab('ai');
+            sendGeminiMessage(preset);
+        }
+
+        function burstConfetti() {
+            const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const colors = ['#F59E0B', '#4F46E5', '#10B981', '#F43F5E'];
+            const ps = Array.from({ length: 42 }, () => ({ x: Math.random() * canvas.width, y: -20, r: 5 + Math.random() * 6, vx: -2 + Math.random() * 4, vy: 3 + Math.random() * 4, c: colors[rInt(0, colors.length - 1)] }));
+            let f = 0;
+            (function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ps.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r * 0.7); });
+                if (++f < 52) requestAnimationFrame(loop); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            })();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedState();
+            document.getElementById('guruji-fab').addEventListener('click', () => setGurujiOpen(!state.gurujiOpen));
+            document.getElementById('guruji-close-btn').addEventListener('click', () => setGurujiOpen(false));
+            document.getElementById('guruji-chat-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const inp = document.getElementById('guruji-chat-input');
+                const val = inp.value;
+                inp.value = '';
+                sendGeminiMessage(val);
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') { closeSettingsModal(); if (state.gurujiOpen) setGurujiOpen(false); }
+            });
+            applyUI();
+            renderClassPills();
+            renderGurujiAll();
+            showScreen('home');
+        });
+    </script>
+</body>
+</html>
