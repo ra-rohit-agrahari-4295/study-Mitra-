@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PadhLe (पढ़ले) — Cosmic Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #0b0d24;
+            --surface-1: rgba(18, 22, 52, 0.72);
+            --surface-2: rgba(28, 20, 62, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.16);
+            --border-accent: rgba(34, 211, 238, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background:
+                radial-gradient(ellipse at 12% 10%, rgba(139, 92, 246, 0.28), transparent 46%),
+                radial-gradient(ellipse at 88% 18%, rgba(34, 211, 238, 0.22), transparent 44%),
+                radial-gradient(ellipse at 72% 85%, rgba(232, 121, 249, 0.20), transparent 48%),
+                radial-gradient(ellipse at 18% 82%, rgba(52, 211, 153, 0.16), transparent 46%),
+                linear-gradient(135deg, #0b0d24 0%, #160c2e 48%, #071e2e 100%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Background Starfield Canvas */
+        #brahmand-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .nebula-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 14% 18%, rgba(232, 121, 249, 0.20), transparent 42%),
+                radial-gradient(circle at 84% 20%, rgba(34, 211, 238, 0.20), transparent 44%),
+                radial-gradient(circle at 52% 52%, rgba(139, 92, 246, 0.14), transparent 52%),
+                radial-gradient(circle at 82% 84%, rgba(251, 191, 36, 0.16), transparent 46%),
+                radial-gradient(circle at 16% 86%, rgba(52, 211, 153, 0.16), transparent 46%);
+            animation: auroraDrift 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraDrift {
+            0% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.92; }
+            100% { transform: scale(1.06) translate3d(12px, -10px, 0); opacity: 1; }
+        }
+
+        /* Route Loader */
+        #route-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            z-index: 70;
+            background: linear-gradient(90deg, #22d3ee, #8b5cf6, #e879f9, #fbbf24, #34d399);
+            transition: width 0.22s ease, opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-card {
+            background: linear-gradient(155deg, rgba(24, 28, 66, 0.78), rgba(14, 18, 44, 0.84));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-top-color: rgba(255, 255, 255, 0.28);
+            border-radius: 20px;
+            box-shadow:
+                0 16px 40px rgba(4, 6, 20, 0.58),
+                0 0 28px rgba(139, 92, 246, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        .launcher-card {
+            background: linear-gradient(160deg, rgba(30, 34, 78, 0.80), rgba(14, 20, 48, 0.86));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(5, 8, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .launcher-card:hover:not(:disabled) {
+            transform: translate3d(0, -3px, 0);
+            border-color: var(--border-accent);
+            box-shadow: 0 18px 36px rgba(5, 8, 24, 0.6), 0 0 24px rgba(34, 211, 238, 0.22);
+        }
+        .launcher-card:active:not(:disabled) {
+            transform: translate3d(0, 0, 0) scale3d(0.985, 0.985, 1);
+        }
+
+        .card-mcq {
+            background: linear-gradient(145deg, rgba(14, 116, 144, 0.38), rgba(29, 78, 216, 0.28), rgba(15, 23, 42, 0.82));
+            border-color: rgba(34, 211, 238, 0.45);
+            box-shadow: 0 12px 30px rgba(6, 182, 212, 0.16), inset 0 1px 0 rgba(165, 243, 252, 0.28);
+        }
+        .card-subj {
+            background: linear-gradient(145deg, rgba(124, 58, 237, 0.36), rgba(192, 38, 211, 0.24), rgba(15, 23, 42, 0.82));
+            border-color: rgba(232, 121, 249, 0.42);
+            box-shadow: 0 12px 28px rgba(192, 38, 211, 0.15), inset 0 1px 0 rgba(245, 208, 254, 0.25);
+        }
+        .card-online {
+            background: linear-gradient(145deg, rgba(5, 150, 105, 0.36), rgba(13, 148, 136, 0.26), rgba(15, 23, 42, 0.82));
+            border-color: rgba(52, 211, 153, 0.42);
+            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.16), inset 0 1px 0 rgba(167, 243, 208, 0.25);
+        }
+        .card-trophy {
+            background: linear-gradient(145deg, rgba(217, 119, 6, 0.36), rgba(202, 138, 4, 0.24), rgba(15, 23, 42, 0.82));
+            border-color: rgba(251, 191, 36, 0.45);
+            box-shadow: 0 12px 28px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(254, 240, 138, 0.28);
+        }
+        .card-sync {
+            background: linear-gradient(145deg, rgba(79, 70, 229, 0.34), rgba(14, 165, 233, 0.24), rgba(15, 23, 42, 0.82));
+            border-color: rgba(129, 140, 248, 0.42);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(199, 210, 254, 0.25);
+        }
+
+        /* Clean Mobile Bottom Dock */
+        .bottom-dock {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translate3d(-50%, 0, 0);
+            width: calc(100% - 20px);
+            max-width: 560px;
+            z-index: 35;
+            background: rgba(12, 16, 40, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 22px;
+            box-shadow: 0 14px 36px rgba(3, 6, 18, 0.72), 0 0 24px rgba(139, 92, 246, 0.18);
+            padding: 6px;
+        }
+        .dock-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 7px 4px;
+            border-radius: 15px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #cbd5e1;
+            transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+            touch-action: manipulation;
+        }
+        .dock-tab.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(139, 92, 246, 0.28));
+            color: #67e8f9;
+            border: 1px solid rgba(34, 211, 238, 0.35);
+        }
+
+        .reduce-motion-active .orbit-ring-1,
+        .reduce-motion-active .orbit-ring-2,
+        .reduce-motion-active .balloon-chip,
+        .reduce-motion-active .nebula-overlay,
+        .reduce-motion-active .aurora-xp-bar {
+            animation: none !important;
+        }
+
+        .btn-press {
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+        }
+        .btn-press:active:not(:disabled) {
+            transform: scale3d(0.96, 0.96, 1);
+        }
+
+        .aurora-xp-bar {
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc, #fbbf24);
+        }
+
+        .hide-scrollbar {
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Compact Cosmic Orbit Dock */
+        .orbit-stage {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 224px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 255, 255, 0.14);
+            pointer-events: none;
+        }
+        .orbit-ring-1 { width: 148px; height: 148px; border-color: rgba(56, 189, 248, 0.28); animation: spinCW 44s linear infinite; }
+        .orbit-ring-2 { width: 218px; height: 218px; border-color: rgba(129, 140, 248, 0.22); animation: spinCCW 66s linear infinite; }
+        .orbit-ring-3 { width: 292px; height: 292px; border-style: solid; border-color: rgba(251, 191, 36, 0.12); }
+
+        @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+        .sun-core {
+            position: relative;
+            z-index: 6;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #fef08a 0%, #f59e0b 52%, #b45309 100%);
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.42), inset 0 0 12px rgba(255, 255, 255, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.18s ease;
+        }
+        .sun-core:hover { transform: scale3d(1.05, 1.05, 1); }
+
+        .planet-node {
+            position: absolute;
+            z-index: 7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.18s ease;
+        }
+        .planet-node:hover { transform: translate3d(-50%, -56%, 0) scale3d(1.06, 1.06, 1); }
+        .planet-sphere {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            background: linear-gradient(145deg, rgba(49, 46, 129, 0.92), rgba(15, 23, 42, 0.92));
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 14px rgba(139, 92, 246, 0.35);
+        }
+        .pos-earth .planet-sphere   { background: linear-gradient(145deg, #0284c7, #06b6d4); box-shadow: 0 0 18px rgba(34, 211, 238, 0.55); }
+        .pos-saturn .planet-sphere  { background: linear-gradient(145deg, #7c3aed, #d946ef); box-shadow: 0 0 18px rgba(232, 121, 249, 0.52); }
+        .pos-mars .planet-sphere    { background: linear-gradient(145deg, #059669, #14b8a6); box-shadow: 0 0 18px rgba(52, 211, 153, 0.52); }
+        .pos-jupiter .planet-sphere { background: linear-gradient(145deg, #d97706, #f59e0b); box-shadow: 0 0 18px rgba(251, 191, 36, 0.52); }
+        .pos-moon .planet-sphere    { background: linear-gradient(145deg, #4f46e5, #818cf8); box-shadow: 0 0 18px rgba(129, 140, 248, 0.52); }
+        .planet-label {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            white-space: nowrap;
+        }
+        .pos-moon    { top: 14%; left: 50%; transform: translate3d(-50%, -50%, 0); }
+        .pos-earth   { top: 28%; left: 17%; transform: translate3d(-50%, -50%, 0); }
+        .pos-saturn  { top: 28%; left: 83%; transform: translate3d(-50%, -50%, 0); }
+        .pos-mars    { top: 79%; left: 18%; transform: translate3d(-50%, -50%, 0); }
+        .pos-jupiter { top: 79%; left: 82%; transform: translate3d(-50%, -50%, 0); }
+
+        .nebula-portal {
+            background:
+                radial-gradient(circle at 12% 45%, rgba(244, 63, 94, 0.32), transparent 48%),
+                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.28), transparent 52%),
+                radial-gradient(circle at 88% 45%, rgba(249, 115, 22, 0.30), transparent 48%),
+                linear-gradient(135deg, rgba(30, 27, 75, 0.90), rgba(15, 23, 42, 0.92));
+            border: 1px solid rgba(251, 146, 60, 0.45);
+            box-shadow: 0 16px 36px rgba(139, 92, 246, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        /* Lined Notebook for Subjective Practice */
+        .notebook-lines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 29px,
+                rgba(148, 163, 184, 0.16) 30px
+            );
+            line-height: 30px;
+        }
+
+        /* Sticky Note Explanation */
+        .sticky-note {
+            background: linear-gradient(160deg, rgba(254, 240, 138, 0.14), rgba(245, 158, 11, 0.08));
+            border-left: 4px solid #fbbf24;
+            border-radius: 12px;
+        }
+
+        /* Modal & Drawer Scroll Isolation */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        .modal-backdrop.hidden {
+            display: none;
+        }
+
+        #guruji-drawer {
+            overscroll-behavior: contain;
+        }
+
+        /* Toast */
+        #toast-banner {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translate3d(-50%, 16px, 0);
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.22s ease, opacity 0.22s ease;
+        }
+        #toast-banner.show {
+            opacity: 1;
+            transform: translate3d(-50%, 0, 0);
+        }
+
+        /* Balloon Pop Animation */
+        @keyframes floatBalloon {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -10px, 0); }
+        }
+        .balloon-chip {
+            animation: floatBalloon 2.8s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orbit-ring-1, .orbit-ring-2, .balloon-chip, .nebula-overlay, .aurora-xp-bar { animation: none !important; }
+            #route-loader, .launcher-card, .btn-press { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="route-loader"></div>
+    <canvas id="brahmand-canvas"></canvas>
+    <div class="nebula-overlay"></div>
+
+    <div class="app-shell">
+        <!-- STICKY TOP BAR -->
+        <header class="sticky top-0 z-30 bg-[#0b0d24]/80 backdrop-blur-xl border-b border-white/15 shadow-lg shadow-indigo-950/30">
+            <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left btn-press">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-violet-600 flex items-center justify-center text-slate-950 font-black text-lg">
+                        प
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="brand-title" class="font-extrabold text-sm sm:text-base tracking-tight text-white">PadhLe (पढ़ले)</span>
+                            <span id="board-class-badge" class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-400/12 text-cyan-300 border border-cyan-400/30">
+                                JAC • Class 9
+                            </span>
+                        </div>
+                        <p id="brand-subtitle" class="text-[11px] text-slate-400 font-medium hidden md:block">आपका अपना स्मार्ट NCERT पढ़ाई साथी • कभी भी, कहीं भी</p>
+                    </div>
+                </button>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <span id="header-sync-badge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-xl bg-emerald-500/12 border border-emerald-400/30 text-emerald-300">
+                        ☁️ Cached
+                    </span>
+                    <button id="btn-header-guruji" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-xs font-bold text-indigo-200 flex items-center gap-1">
+                        <span>🦉</span>
+                        <span class="hidden sm:inline">Guruji</span>
+                    </button>
+                    <button id="btn-open-settings" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400/20 to-violet-500/25 border border-cyan-300/40 text-xs font-bold text-white flex items-center gap-1.5 shadow-sm">
+                        <span>⚙️</span>
+                        <span id="header-settings-label">सेटिंग्स</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-32 space-y-5">
+
+            <!-- SCREEN: HOME -->
+            <section id="screen-home" class="screen space-y-5">
+                <!-- Telemetry Strip -->
+                <div class="glass-card p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500/30 to-cyan-400/20 border border-cyan-400/35 flex items-center justify-center text-xl">
+                                🛰️
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h1 id="player-name-display" class="font-extrabold text-base sm:text-lg text-white">Student</h1>
+                                    <button id="btn-edit-name" type="button" class="text-[11px] px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/15 text-cyan-300 font-semibold btn-press">
+                                        Edit
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-0.5">
+                                    <span id="player-level-badge" class="font-bold text-amber-300">Lv. 1</span>
+                                    <span>•</span>
+                                    <span id="hud-streak">🔥 1 दिन</span>
+                                    <span>•</span>
+                                    <span id="hud-best">🏆 0/50</span>
+                                    <span>•</span>
+                                    <span id="hud-medals">🥇0 🥈0 🥉0</span>
+                                    <span>•</span>
+                                    <span id="hud-lib-status" class="text-emerald-300 font-semibold">☁️ Cached</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="hud-xp" class="text-sm font-extrabold text-cyan-300">0 XP</div>
+                            <div class="text-[11px] text-slate-400" id="hud-arcade-stars">⭐ 0/120 Drills</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div id="hud-xp-bar" class="h-full aurora-xp-bar rounded-full transition-all duration-300" style="width: 6%"></div>
+                    </div>
+                </div>
+
+                <!-- Class Quick Selector -->
+                <div id="class-pills-row" class="flex items-center gap-2 hide-scrollbar py-0.5"></div>
+
+                <!-- Prominent Global Subject Selector -->
+                <div class="glass-card p-3.5 sm:p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm">📚</span>
+                            <span id="subject-bar-title" class="text-xs sm:text-sm font-extrabold text-white">विषय चुनें (Choose Subject)</span>
+                        </div>
+                        <span id="active-subject-pill" class="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-300/35">🌐 सभी (ALL)</span>
+                    </div>
+                    <div id="home-subject-pills" class="flex items-center gap-2 hide-scrollbar py-0.5">
+                        <button type="button" data-global-subj="ALL" class="global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-cyan-300/60 bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-md">🌐 सभी (ALL)</button>
+                        <button type="button" data-global-subj="SCI" class="global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/10 text-emerald-200 hover:border-emerald-400/50">🔬 विज्ञान (SCI)</button>
+                        <button type="button" data-global-subj="MATH" class="global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/10 text-indigo-200 hover:border-indigo-400/50">📐 गणित (MATH)</button>
+                        <button type="button" data-global-subj="SST" class="global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/10 text-amber-200 hover:border-amber-400/50">🌍 सा. विज्ञान (SST)</button>
+                        <button type="button" data-global-subj="LANG" class="global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/10 text-fuchsia-200 hover:border-fuchsia-400/50">📖 हिंदी/English (LANG)</button>
+                    </div>
+                </div>
+
+                <!-- Bento Grid + Compact Cosmic Orbit Dock -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="tile-mcq-50" type="button" class="launcher-card card-mcq p-4 text-left space-y-2 sm:col-span-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-300/40">NCERT + ∞ Engine</span>
+                                    <span id="badge-mcq-subj" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-cyan-100 border border-white/20">ALL</span>
+                                </div>
+                                <span class="text-xs font-bold text-cyan-200">50 Qs</span>
+                            </div>
+                            <div id="tile-mcq-title" class="font-extrabold text-base sm:text-lg text-white">50-Question NCERT MCQ Match</div>
+                            <p id="tile-mcq-sub" class="text-xs text-slate-200/85">Subject filters (ALL/SCI/MATH/SST/LANG), shuffled options, sticky notes & live trivia sync.</p>
+                        </button>
+
+                        <button id="tile-subjective" type="button" class="launcher-card card-subj p-4 text-left space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-fuchsia-200 uppercase tracking-wider">Board Writing</span>
+                                <span id="badge-subj-subj" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-fuchsia-100 border border-white/20">ALL</span>
+                            </div>
+                            <div id="tile-subj-title" class="font-extrabold text-sm sm:text-base text-white">Subjective Practice</div>
+                            <p id="tile-subj-sub" class="text-xs text-slate-200/85">Lined notebook pad with NCERT model answers.</p>
+                        </button>
+
+                        <button id="tile-online-1k" type="button" class="launcher-card card-online p-4 text-left space-y-1.5">
+                            <div class="text-[11px] font-bold text-emerald-200 uppercase tracking-wider">1,000 Live</div>
+                            <div id="tile-online-title" class="font-extrabold text-sm sm:text-base text-white">Live Exam Arena</div>
+                            <p id="tile-online-sub" class="text-xs text-slate-200/85">4-digit rooms, rank search & Shayari Trophy PNG.</p>
+                        </button>
+
+                        <button id="tile-trophy" type="button" class="launcher-card card-trophy p-4 text-left space-y-1.5">
+                            <div class="text-[11px] font-bold text-amber-200 uppercase tracking-wider">Export</div>
+                            <div id="tile-trophy-title" class="font-extrabold text-sm sm:text-base text-white">Shayari Trophy PNG</div>
+                            <p id="tile-trophy-sub" class="text-xs text-slate-200/85">Rank-aware cosmic certificate generator.</p>
+                        </button>
+
+                        <button id="tile-library-sync" type="button" class="launcher-card card-sync p-4 text-left space-y-1.5">
+                            <div class="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">Online CDN</div>
+                            <div id="tile-sync-title" class="font-extrabold text-sm sm:text-base text-white">Library & Server Sync</div>
+                            <p id="card-lib-meta" class="text-xs text-slate-200/85">Inspect latency, cache & manifest sync.</p>
+                        </button>
+                    </div>
+
+                    <!-- Orbit Dock -->
+                    <div class="lg:col-span-5 glass-card p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-cyan-300 tracking-wide">Cosmic Orbit Dock</span>
+                            <button id="btn-toggle-orbit" type="button" class="text-[11px] px-2 py-0.5 rounded bg-white/10 text-slate-300 font-semibold btn-press">Compact</button>
+                        </div>
+
+                        <div id="orbit-stage-wrap" class="orbit-stage">
+                            <div class="orbit-ring orbit-ring-1"></div>
+                            <div class="orbit-ring orbit-ring-2"></div>
+                            <div class="orbit-ring orbit-ring-3"></div>
+
+                            <button id="orbit-sun-mcq" type="button" class="sun-core">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-amber-950/90">50 MCQ</span>
+                                <span id="sun-label-main" class="text-sm font-black text-slate-950 leading-tight">परीक्षा</span>
+                                <span id="sun-board-tag" class="text-[9px] font-extrabold text-amber-950/85 mt-0.5">JAC • C9</span>
+                            </button>
+
+                            <button id="planet-mcq-live" type="button" class="planet-node pos-earth">
+                                <div class="planet-sphere">🌍</div>
+                                <span class="planet-label text-sky-200">Live MCQ</span>
+                            </button>
+
+                            <button id="planet-subjective" type="button" class="planet-node pos-saturn">
+                                <div class="planet-sphere">🪐</div>
+                                <span class="planet-label text-amber-200">Subjective</span>
+                            </button>
+
+                            <button id="planet-online" type="button" class="planet-node pos-mars">
+                                <div class="planet-sphere">🔴</div>
+                                <span class="planet-label text-rose-200">1K Arena</span>
+                            </button>
+
+                            <button id="planet-trophy" type="button" class="planet-node pos-jupiter">
+                                <div class="planet-sphere">🏆</div>
+                                <span class="planet-label text-violet-200">Trophy</span>
+                            </button>
+
+                            <button id="planet-settings" type="button" class="planet-node pos-moon">
+                                <div class="planet-sphere">⚙️</div>
+                                <span class="planet-label text-teal-200">Settings</span>
+                            </button>
+                        </div>
+
+                        <div class="text-[11px] text-slate-400 text-center mt-1">Click core or orbit node to launch workspace</div>
+                    </div>
+                </div>
+
+                <!-- 40-Level Study Games Arcade Portal -->
+                <button id="btn-open-arcade" type="button" class="w-full nebula-portal rounded-2xl p-4 sm:p-5 text-left btn-press flex items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded bg-cyan-400/15 text-cyan-200 border border-cyan-400/30">
+                            <span>COGNITIVE & VOCAB DRILLS</span>
+                            <span>•</span>
+                            <span>40 LEVELS</span>
+                        </div>
+                        <h2 id="portal-title" class="font-extrabold text-base sm:text-lg text-white">Structured English & Concept Drills</h2>
+                        <p id="portal-sub" class="text-xs sm:text-sm text-slate-400">Balloon Pop, Fast Word Match, Spelling Battle & Emoji Guess — 10 progressive levels each.</p>
+                    </div>
+                    <div class="w-12 h-12 shrink-0 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-xl">
+                        🕹️
+                    </div>
+                </button>
+            </section>
+
+            <!-- SCREEN: 50-MCQ MATCH -->
+            <section id="screen-mcq" class="screen hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-back-home class="btn-press px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
+                        ← Home
+                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-mcq-infinite" type="button" class="btn-press px-3 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-xs font-bold text-indigo-200">
+                            ∞ Procedural Mix
+                        </button>
+                        <button id="btn-mcq-sync-trivia" type="button" class="btn-press px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-bold text-emerald-200">
+                            🔄 Live Trivia Sync
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subject Filter Pills -->
+                <div id="mcq-subject-pills" class="flex items-center gap-2 hide-scrollbar py-0.5">
+                    <button type="button" data-subj="ALL" class="mcq-subj-btn px-3 py-1.5 rounded-full text-xs font-bold bg-cyan-400 text-slate-950">ALL</button>
+                    <button type="button" data-subj="SCI" class="mcq-subj-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">SCI</button>
+                    <button type="button" data-subj="MATH" class="mcq-subj-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">MATH</button>
+                    <button type="button" data-subj="SST" class="mcq-subj-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">SST</button>
+                    <button type="button" data-subj="LANG" class="mcq-subj-btn px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">LANG</button>
+                </div>
+
+                <div id="mcq-active-box" class="glass-card p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span id="mcq-progress-label" class="font-bold text-cyan-300">Question 1 / 50</span>
+                        <div class="flex items-center gap-3">
+                            <span id="mcq-source-badge" class="px-2 py-0.5 rounded bg-white/10 text-slate-300 font-semibold">NCERT Bank</span>
+                            <span id="mcq-score-label" class="font-extrabold text-amber-300">Score: 0</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div id="mcq-progress-bar" class="h-full aurora-xp-bar transition-all duration-200" style="width: 2%"></div>
+                    </div>
+
+                    <div id="mcq-question-text" class="text-base sm:text-lg font-bold text-white leading-relaxed"></div>
+                    <div id="mcq-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                    <div id="mcq-explanation-box" class="hidden sticky-note p-3.5 text-xs sm:text-sm text-amber-100 space-y-1"></div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button id="btn-mcq-restart" type="button" class="btn-press px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300">
+                            Restart 50
+                        </button>
+                        <button id="btn-mcq-next" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm">
+                            Next Question →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Medal Podium Summary -->
+                <div id="mcq-result-box" class="hidden glass-card p-6 text-center space-y-4">
+                    <div id="result-medal-icon" class="text-5xl">🥇</div>
+                    <h2 id="result-medal-title" class="text-2xl font-black text-white">Gold Podium!</h2>
+                    <p id="result-summary-text" class="text-sm text-slate-300"></p>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button id="btn-result-retry" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm">Play Again</button>
+                        <button id="btn-result-trophy" type="button" class="btn-press px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">Open Trophy PNG</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: SUBJECTIVE PRACTICE -->
+            <section id="screen-subjective" class="screen hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-back-home class="btn-press px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
+                        ← Home
+                    </button>
+                    <div id="subj-filter-pills" class="flex items-center gap-1.5">
+                        <button type="button" data-ssubj="ALL" class="subj-pill px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950">ALL</button>
+                        <button type="button" data-ssubj="SCI" class="subj-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">SCI</button>
+                        <button type="button" data-ssubj="MATH" class="subj-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">MATH</button>
+                        <button type="button" data-ssubj="SST" class="subj-pill px-3 py-1.5 rounded-full text-xs font-bold bg-white/10 text-slate-200">SST</button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span id="subj-counter" class="font-bold text-amber-300">Question 1 / 4</span>
+                        <span id="subj-chapter-tag" class="px-2 py-0.5 rounded bg-white/10 text-slate-200">NCERT</span>
+                    </div>
+                    <h2 id="subj-question" class="text-base sm:text-lg font-bold text-white"></h2>
+
+                    <textarea id="subj-answer-pad" rows="6" placeholder="Write your board-style answer here..."
+                        class="w-full rounded-2xl bg-black/60 border border-white/15 p-4 text-sm text-slate-100 notebook-lines focus:outline-none focus:border-cyan-400"></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button id="btn-subj-prev" type="button" class="btn-press px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-white">← Prev</button>
+                            <button id="btn-subj-next" type="button" class="btn-press px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Next →</button>
+                        </div>
+                        <button id="btn-subj-reveal" type="button" class="btn-press px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">
+                            Reveal NCERT Model Answer
+                        </button>
+                    </div>
+
+                    <div id="subj-model-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-4 text-xs sm:text-sm text-emerald-100 leading-relaxed"></div>
+                </div>
+            </section>
+
+            <!-- SCREEN: 1,000-PLAYER ONLINE ARENA -->
+            <section id="screen-online" class="screen hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-back-home class="btn-press px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
+                        ← Home
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-300">
+                            🟢 1,000 Online
+                        </span>
+                        <button id="btn-open-trophy-from-online" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">
+                            🏆 Trophy PNG
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-white">1,000-Player Virtual Live Arena</h2>
+                            <p id="room-meta-text" class="text-xs text-slate-400">Room #4921 • Seeded JAC/CBSE/BSEB/UP Roster</p>
+                        </div>
+                        <span id="badge-arena-subj" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">🌐 ALL</span>
+                        <div class="flex items-center gap-2">
+                            <input id="room-code-input" type="text" maxlength="4" value="4921" class="w-20 px-3 py-2 rounded-xl bg-black/70 border border-white/15 text-center font-mono font-bold text-sm text-cyan-300">
+                            <button id="btn-copy-room" type="button" class="btn-press px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Copy</button>
+                            <button id="btn-sim-round" type="button" class="btn-press px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">
+                                +1 Exam Round
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                            <div class="text-[11px] text-slate-400">Your Rank</div>
+                            <div id="arena-my-rank" class="text-lg font-black text-amber-300">#500 / 1,000</div>
+                        </div>
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                            <div class="text-[11px] text-slate-400">Your Score</div>
+                            <div id="arena-my-score" class="text-lg font-black text-cyan-300">0 pts</div>
+                        </div>
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                            <div class="text-[11px] text-slate-400">Arena Avg</div>
+                            <div id="arena-avg-score" class="text-lg font-black text-indigo-300">0 pts</div>
+                        </div>
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                            <div class="text-[11px] text-slate-400">Percentile</div>
+                            <div id="arena-percentile" class="text-lg font-black text-emerald-300">50.0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Search & Board Filters -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <input id="arena-search-input" type="text" placeholder="Search player or city..."
+                            class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-black/65 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-boardfilter="ALL" class="arena-board-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950">ALL</button>
+                            <button type="button" data-boardfilter="JAC" class="arena-board-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-slate-200">JAC</button>
+                            <button type="button" data-boardfilter="CBSE" class="arena-board-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-slate-200">CBSE</button>
+                            <button type="button" data-boardfilter="BSEB" class="arena-board-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-slate-200">BSEB</button>
+                            <button type="button" data-boardfilter="UP" class="arena-board-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-slate-200">UP</button>
+                            <button id="btn-jump-my-rank" type="button" class="btn-press px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400/20 border border-amber-400/40 text-amber-200">
+                                🎯 My Rank
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Paginated 25-row Leaderboard -->
+                    <div class="max-h-[420px] overflow-y-auto rounded-xl border border-white/10 bg-black/50" style="overscroll-behavior: contain;">
+                        <table class="w-full text-left text-xs">
+                            <thead class="sticky top-0 bg-slate-950/95 border-b border-white/10 text-slate-400">
+                                <tr>
+                                    <th class="py-2.5 px-3">Rank</th>
+                                    <th class="py-2.5 px-3">Student</th>
+                                    <th class="py-2.5 px-3">Board</th>
+                                    <th class="py-2.5 px-3">City</th>
+                                    <th class="py-2.5 px-3 text-right">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="arena-tbody" class="divide-y divide-white/5"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span id="arena-page-info">Page 1 / 40</span>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-arena-prev" type="button" class="btn-press px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold">← Prev</button>
+                            <button id="btn-arena-next" type="button" class="btn-press px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold">Next →</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN: 40-LEVEL STUDY GAMES ARCADE -->
+            <section id="screen-arcade" class="screen hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-back-home class="btn-press px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
+                        ← Home
+                    </button>
+                    <div id="arcade-game-tabs" class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-game="balloon" class="arcade-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950">🎈 Balloon Pop</button>
+                        <button type="button" data-game="match" class="arcade-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-200">⚡ Word Match</button>
+                        <button type="button" data-game="spell" class="arcade-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-200">⚔️ Spelling Battle</button>
+                        <button type="button" data-game="emoji" class="arcade-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-200">🧩 Emoji Guess</button>
+                    </div>
+                </div>
+
+                <!-- 10-Level Selector Grid -->
+                <div class="glass-card p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 id="arcade-game-heading" class="text-sm sm:text-base font-extrabold text-white">Balloon Pop — 10 Levels</h2>
+                        <span id="arcade-stars-summary" class="text-xs font-bold text-amber-300">⭐ 0/30</span>
+                    </div>
+                    <div id="arcade-levels-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+                </div>
+
+                <!-- Active Mini-Game Stage -->
+                <div id="arcade-stage" class="glass-card p-4 sm:p-6 min-h-[300px] space-y-4"></div>
+            </section>
+
+            <!-- SCREEN: SHAYARI TROPHY PNG -->
+            <section id="screen-trophy" class="screen hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-back-home class="btn-press px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
+                        ← Home
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-refresh-trophy" type="button" class="btn-press px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-cyan-300">🔄 Refresh Rank</button>
+                        <button id="btn-download-trophy" type="button" class="btn-press px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">⬇ Download PNG</button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 sm:p-6 flex flex-col items-center gap-4">
+                    <canvas id="trophy-canvas" width="900" height="540" class="w-full max-w-2xl rounded-2xl border border-amber-400/35 bg-black"></canvas>
+                    <p class="text-xs text-slate-400 text-center">Rank-aware Shayari Trophy Card rendered with your live 1,000-Player Arena rank, Board, Class, and XP.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- FLOATING GURUJI BUTTON -->
+    <button id="btn-guruji-fab" type="button" class="fixed bottom-24 right-4 sm:right-6 z-40 btn-press px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-cyan-500 to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-2xl flex items-center gap-2">
+        <span class="text-base sm:text-lg">🦉</span>
+        <span>Guruji AI</span>
+    </button>
+
+    <!-- BALANCED 5-TAB BOTTOM DOCK -->
+    <nav id="bottom-dock" aria-label="Primary navigation" class="bottom-dock grid grid-cols-5 gap-1">
+        <button type="button" data-dock="home" class="dock-tab active">
+            <span class="text-base leading-none">🏠</span>
+            <span data-dock-label="home">होम</span>
+        </button>
+        <button type="button" data-dock="mcq" class="dock-tab">
+            <span class="text-base leading-none">📝</span>
+            <span data-dock-label="mcq">50-MCQ</span>
+        </button>
+        <button type="button" data-dock="subjective" class="dock-tab">
+            <span class="text-base leading-none">📓</span>
+            <span data-dock-label="subjective">लिखित</span>
+        </button>
+        <button type="button" data-dock="online" class="dock-tab">
+            <span class="text-base leading-none">🌐</span>
+            <span data-dock-label="online">1K एरीना</span>
+        </button>
+        <button type="button" data-dock="settings" class="dock-tab">
+            <span class="text-base leading-none">⚙️</span>
+            <span data-dock-label="settings">सेटिंग्स</span>
+        </button>
+    </nav>
+
+    <!-- 4-TAB GURUJI AI DRAWER -->
+    <aside id="guruji-drawer" class="fixed top-0 right-0 h-full w-full max-w-md z-50 bg-[#0b0d24]/95 backdrop-blur-xl border-l border-white/15 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-950/90 to-slate-950/90">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🦉</span>
+                <div>
+                    <h3 class="font-extrabold text-sm text-white">Guruji AI Assistant</h3>
+                    <div id="guruji-status-badge" class="text-[10px] font-bold text-emerald-300">● Ready (Offline Library + Gemini)</div>
+                </div>
+            </div>
+            <button id="btn-close-guruji" type="button" class="btn-press px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-white">✕</button>
+        </div>
+
+        <div class="px-3 py-2 bg-black/40 border-b border-white/10 flex items-center gap-2">
+            <input id="guruji-inline-key" type="password" placeholder="Optional Gemini API Key (AIza...)"
+                class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] text-white focus:outline-none focus:border-cyan-400">
+            <button id="btn-save-inline-key" type="button" class="btn-press px-2.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold text-[11px]">Save</button>
+            <button id="btn-clear-inline-key" type="button" class="btn-press px-2 py-1.5 rounded-lg bg-white/10 text-slate-300 font-bold text-[11px]">Clear</button>
+        </div>
+
+        <div class="grid grid-cols-4 text-[11px] font-bold border-b border-white/10 bg-black/30">
+            <button type="button" data-gtab="chat" class="guruji-tab py-2.5 bg-cyan-400/15 text-cyan-300 border-b-2 border-cyan-400">🤖 AI Chat</button>
+            <button type="button" data-gtab="hints" class="guruji-tab py-2.5 text-slate-400">💡 Hints</button>
+            <button type="button" data-gtab="formulas" class="guruji-tab py-2.5 text-slate-400">📐 Formulas</button>
+            <button type="button" data-gtab="notes" class="guruji-tab py-2.5 text-slate-400">📝 Notes</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-3" style="overscroll-behavior: contain;">
+            <div id="gtab-chat" class="guruji-panel space-y-3">
+                <div id="guruji-chat-log" class="space-y-2.5">
+                    <div class="rounded-2xl bg-white/8 border border-white/10 p-3 text-xs text-slate-200 leading-relaxed">
+                        Namaste! Ask any NCERT Class 8–12 doubt in Hindi or English. Works with Gemini API or instant Offline Guruji Library.
+                    </div>
+                </div>
+            </div>
+            <div id="gtab-hints" class="guruji-panel hidden space-y-2.5"></div>
+            <div id="gtab-formulas" class="guruji-panel hidden space-y-2.5"></div>
+            <div id="gtab-notes" class="guruji-panel hidden space-y-2.5"></div>
+        </div>
+
+        <div id="guruji-composer" class="p-3 border-t border-white/10 flex items-center gap-2 bg-black/70">
+            <input id="guruji-input" type="text" placeholder="Ask Newton's law, Pythagoras, Photosynthesis..."
+                class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+            <button id="btn-guruji-send" type="button" class="btn-press px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">Send</button>
+        </div>
+    </aside>
+
+    <!-- SETTINGS MODAL -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+        <div class="glass-card w-full max-w-lg max-h-[88vh] overflow-y-auto p-5 space-y-4" style="overscroll-behavior: contain;">
+            <div class="flex items-center justify-between sticky top-0 bg-[#121636]/95 backdrop-blur-md -mx-5 -mt-5 px-5 py-3.5 border-b border-white/10 z-10">
+                <div>
+                    <h3 id="settings-modal-title" class="font-extrabold text-base text-white flex items-center gap-2">⚙️ सेटिंग्स (Settings)</h3>
+                    <p class="text-[11px] text-slate-400">अपनी पढ़ाई की भाषा, बोर्ड, क्लास और AI की सेटिंग्स यहाँ से बदलें</p>
+                </div>
+                <button id="btn-close-settings" type="button" class="btn-press px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-white">✕</button>
+            </div>
+
+            <!-- Profile / Student Name -->
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <label for="settings-name-input" class="text-xs font-bold text-cyan-300">👤 विद्यार्थी का नाम (Student Name)</label>
+                <div class="flex items-center gap-2">
+                    <input id="settings-name-input" type="text" maxlength="24" placeholder="अपना नाम लिखें..."
+                        class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    <button id="btn-settings-save-name" type="button" class="btn-press px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">Save</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300">Board (बोर्ड चुनें)</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" data-board="JAC" class="board-pick-btn btn-press py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">JAC</button>
+                    <button type="button" data-board="CBSE" class="board-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">CBSE</button>
+                    <button type="button" data-board="BSEB" class="board-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">BSEB</button>
+                    <button type="button" data-board="UP" class="board-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">UP</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300">Class (कक्षा 8–12)</div>
+                <div class="grid grid-cols-5 gap-2">
+                    <button type="button" data-cls="8" class="cls-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">8</button>
+                    <button type="button" data-cls="9" class="cls-pick-btn btn-press py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">9</button>
+                    <button type="button" data-cls="10" class="cls-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">10</button>
+                    <button type="button" data-cls="11" class="cls-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">11</button>
+                    <button type="button" data-cls="12" class="cls-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">12</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300">Language (भाषा)</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-lang="hi" class="lang-pick-btn btn-press py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">हिंदी (Hindi)</button>
+                    <button type="button" data-lang="en" class="lang-pick-btn btn-press py-2 rounded-xl bg-white/10 text-white font-black text-xs">English</button>
+                </div>
+            </div>
+
+            <!-- Sound & Motion Preferences -->
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 grid grid-cols-2 gap-2.5">
+                <button id="btn-toggle-sound" type="button" class="btn-press px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-200 flex items-center justify-between">
+                    <span>🔊 Sound</span>
+                    <span id="state-sound-badge">ON</span>
+                </button>
+                <button id="btn-toggle-motion" type="button" class="btn-press px-3 py-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-xs font-bold text-indigo-200 flex items-center justify-between">
+                    <span>✨ Motion</span>
+                    <span id="state-motion-badge">ON</span>
+                </button>
+            </div>
+
+            <!-- Gemini API Key Management -->
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-fuchsia-300">🔑 Gemini AI API Key</span>
+                    <span id="settings-key-status" class="text-[10px] font-bold text-slate-400">Offline Brain Ready</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="settings-apikey-input" type="password" placeholder="Optional Gemini key (AIza...)"
+                        class="flex-1 px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    <button id="btn-settings-save-key" type="button" class="btn-press px-3 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">Save</button>
+                    <button id="btn-settings-clear-key" type="button" class="btn-press px-2.5 py-2 rounded-xl bg-white/10 text-slate-300 font-bold text-xs">Clear</button>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-emerald-300">☁️ Online Library & Server Sync</span>
+                    <button id="btn-settings-test-sync" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-[11px]">Test Sync</button>
+                </div>
+                <div id="server-sync-telemetry" class="text-[11px] text-slate-300 leading-relaxed">
+                    Status: Cached • Cache: NCERT C8–C12 • Latency: -- ms
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                <button id="btn-reset-progress" type="button" class="btn-press px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold">Reset Progress</button>
+                <button id="btn-done-settings" type="button" class="btn-press px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 text-slate-950 font-black text-xs">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API KEY MODAL -->
+    <div id="modal-apikey" class="modal-backdrop hidden">
+        <div class="glass-card w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-white">Gemini API Key</h3>
+                <button id="btn-close-apikey" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white">✕</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">Stored locally in your browser. If omitted or offline, Guruji AI automatically uses the built-in Offline NCERT Library.</p>
+            <input id="apikey-modal-input" type="password" placeholder="AIza..."
+                class="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400">
+            <div class="flex items-center justify-between">
+                <button id="btn-clear-apikey-modal" type="button" class="btn-press px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300">Clear</button>
+                <button id="btn-save-apikey-modal" type="button" class="btn-press px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT NAME MODAL -->
+    <div id="modal-name" class="modal-backdrop hidden">
+        <div class="glass-card w-full max-w-sm p-5 space-y-4">
+            <h3 class="font-extrabold text-base text-white">Student Name</h3>
+            <input id="name-modal-input" type="text" maxlength="24"
+                class="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <div class="flex justify-end gap-2">
+                <button id="btn-cancel-name" type="button" class="btn-press px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Cancel</button>
+                <button id="btn-save-name" type="button" class="btn-press px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast-banner" class="px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400/40 text-xs font-bold text-cyan-200 shadow-xl"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'padhle_cosmic_v1';
+            const ARENA_TOTAL = 1000;
+            const ARENA_PAGE_SIZE = 25;
+
+            const NCERT_BANK = {
+                8: [
+                    { subj: 'SCI', q: 'Which microorganism is responsible for fixing atmospheric nitrogen in legumes?', opts: ['Rhizobium', 'Amoeba', 'Penicillium', 'Virus'], ans: 0, exp: 'Rhizobium bacteria live in root nodules of leguminous plants.' },
+                    { subj: 'MATH', q: 'What is the sum of interior angles of a quadrilateral?', opts: ['180°', '270°', '360°', '540°'], ans: 2, exp: 'By angle sum property, (4 - 2) × 180° = 360°.' },
+                    { subj: 'SST', q: 'Who introduced the Permanent Settlement in Bengal (1793)?', opts: ['Lord Cornwallis', 'Warren Hastings', 'Lord Dalhousie', 'Lord Ripon'], ans: 0, exp: 'Lord Cornwallis introduced the Permanent Settlement in 1793.' },
+                    { subj: 'LANG', q: 'Choose the correct synonym of "Diligent":', opts: ['Lazy', 'Industrious', 'Fragile', 'Reluctant'], ans: 1, exp: 'Diligent means hardworking or industrious.' }
+                ],
+                9: [
+                    { subj: 'SCI', q: 'Which organelle is known as the powerhouse of the cell?', opts: ['Ribosome', 'Golgi body', 'Mitochondria', 'Lysosome'], ans: 2, exp: 'Mitochondria generate ATP energy via cellular respiration.' },
+                    { subj: 'SCI', q: 'SI unit of momentum is:', opts: ['kg·m/s', 'N/s', 'J·s', 'kg/m²'], ans: 0, exp: 'Momentum p = m × v, so its SI unit is kg·m/s.' },
+                    { subj: 'MATH', q: 'Remainder when p(x) = x³ - 3x² + 4x - 12 is divided by (x - 3):', opts: ['12', '0', '-12', '6'], ans: 1, exp: 'By Remainder Theorem, p(3) = 27 - 27 + 12 - 12 = 0.' },
+                    { subj: 'SST', q: 'Article 21 of the Indian Constitution guarantees:', opts: ['Right to Property', 'Protection of Life & Personal Liberty', 'Abolition of Untouchability', 'Right to Vote'], ans: 1, exp: 'Article 21 protects life and personal liberty.' },
+                    { subj: 'LANG', q: 'Identify the correct passive voice: "The teacher praised Riya."', opts: ['Riya is praised by the teacher.', 'Riya was praised by the teacher.', 'Riya has praised the teacher.', 'Riya was praising the teacher.'], ans: 1, exp: 'Simple past active converts to was/were + V3 in passive.' }
+                ],
+                10: [
+                    { subj: 'SCI', q: 'Focal length of a plane mirror is:', opts: ['Zero', 'Infinity', '2f', 'R/2'], ans: 1, exp: 'A plane mirror has infinite radius of curvature, so focal length is infinity.' },
+                    { subj: 'MATH', q: 'Nature of roots of x² - 4x + 4 = 0 is:', opts: ['Real & distinct', 'Real & equal', 'Imaginary', 'Irrational'], ans: 1, exp: 'Discriminant D = b² - 4ac = 16 - 16 = 0, so roots are real & equal.' },
+                    { subj: 'SST', q: 'Who founded Young Italy underground society?', opts: ['Cavour', 'Garibaldi', 'Giuseppe Mazzini', 'Bismarck'], ans: 2, exp: 'Giuseppe Mazzini founded Young Italy in Marseille.' },
+                    { subj: 'LANG', q: 'Choose the correctly spelled word:', opts: ['Accomodation', 'Accommodation', 'Acommodation', 'Accommadation'], ans: 1, exp: 'Accommodation has double c and double m.' }
+                ],
+                11: [
+                    { subj: 'SCI', q: 'Dimensional formula of impulse is same as:', opts: ['Force', 'Momentum', 'Torque', 'Pressure'], ans: 1, exp: 'Impulse = Δp, so both have dimensions [M L T⁻¹].' },
+                    { subj: 'MATH', q: 'Value of sin(75°) is:', opts: ['(√6 + √2)/4', '(√6 - √2)/4', '(√3 + 1)/2', '1/2'], ans: 0, exp: 'sin(45° + 30°) = (√6 + √2)/4.' },
+                    { subj: 'SST', q: 'Which market structure has a single seller and no close substitutes?', opts: ['Oligopoly', 'Monopoly', 'Monopolistic', 'Duopoly'], ans: 1, exp: 'Monopoly describes a single seller dominating a market.' },
+                    { subj: 'LANG', q: 'Antonym of "Benevolent":', opts: ['Generous', 'Malevolent', 'Kind', 'Humane'], ans: 1, exp: 'Malevolent means wishing evil or harm.' }
+                ],
+                12: [
+                    { subj: 'SCI', q: 'SI unit of electric flux is:', opts: ['N·m²/C', 'V/m', 'C/m²', 'Wb/m'], ans: 0, exp: 'Flux Φ = E·A has SI unit N·m²/C (or V·m).' },
+                    { subj: 'MATH', q: '∫ e^(2x) dx equals:', opts: ['e^(2x) + C', '2e^(2x) + C', '½ e^(2x) + C', 'e^x + C'], ans: 2, exp: 'Integrating e^(ax) gives (1/a)e^(ax) + C.' },
+                    { subj: 'SST', q: 'Non-Aligned Movement (NAM) first summit was held in:', opts: ['Bandung', 'Belgrade', 'Cairo', 'New Delhi'], ans: 1, exp: 'The first NAM summit took place in Belgrade in 1961.' },
+                    { subj: 'LANG', q: 'Meaning of idiom "Bite the bullet":', opts: ['Avoid danger', 'Face a painful task bravely', 'Retreat quickly', 'Complain loudly'], ans: 1, exp: 'To bite the bullet means to endure a difficult situation with courage.' }
+                ]
+            };
+
+            const SUBJECTIVE_BANK = [
+                { cls: 9, subj: 'SCI', chap: 'Ch-8 Motion', q: 'Derive the second equation of motion s = ut + ½at² graphically.', ans: 'Consider a velocity-time graph for uniform acceleration a from initial velocity u to v in time t. Area under v-t graph = s = Area(rectangle) + Area(triangle) = ut + ½(v-u)t = ut + ½at².' },
+                { cls: 9, subj: 'MATH', chap: 'Ch-2 Polynomials', q: 'Factorise: x³ - 23x² + 142x - 120 using Factor Theorem.', ans: 'By trial, p(1) = 0 so (x - 1) is a factor. Dividing gives x² - 22x + 120 = (x - 10)(x - 12). Thus factors are (x - 1)(x - 10)(x - 12).' },
+                { cls: 10, subj: 'SCI', chap: 'Ch-10 Light', q: 'State Snell’s law of refraction and define refractive index.', ans: 'The ratio of sine of angle of incidence to sine of angle of refraction is constant for a given pair of media: n = sin(i)/sin(r) = c/v.' },
+                { cls: 12, subj: 'SCI', chap: 'Ch-2 Electrostatics', q: 'State Gauss’s law in electrostatics and write its formula.', ans: 'Total electric flux through any closed surface equals 1/ε₀ times the total charge enclosed: Φ = q_enc / ε₀.' }
+            ];
+
+            const WORD_PAIRS = [
+                ['Perseverance', 'दृढ़ता'], ['Ephemeral', 'क्षणभंगुर'], ['Ubiquitous', 'सर्वव्यापी'],
+                ['Benevolent', 'परोपकारी'], ['Candid', 'स्पष्टवादी'], ['Resilient', 'लचीला/मज़बूत'],
+                ['Pragmatic', 'व्यावहारिक'], ['Lucid', 'स्पष्ट'], ['Diligent', 'परिश्रमी'], ['Adept', 'निपुण']
+            ];
+
+            const SPELL_ITEMS = [
+                { word: 'Accommodation', opts: ['Accomodation', 'Accommodation', 'Acommodation', 'Accommadation'] },
+                { word: 'Questionnaire', opts: ['Questionaire', 'Questinnaire', 'Questionnaire', 'Questionnarie'] },
+                { word: 'Privilege', opts: ['Privilige', 'Privilege', 'Priviledge', 'Privelege'] },
+                { word: 'Maintenance', opts: ['Maintainance', 'Maintenance', 'Maintanence', 'Maintenence'] }
+            ];
+
+            const EMOJI_ITEMS = [
+                { emoji: '🌍🚀🛰️', word: 'ORBIT', hint: 'Path around a planet or star' },
+                { emoji: '⚡🔋🔌', word: 'ENERGY', hint: 'Capacity to do work' },
+                { emoji: '🌱☀️💧', word: 'GROWTH', hint: 'Increase in size or life' },
+                { emoji: '📚✍️🎓', word: 'SCHOLAR', hint: 'Dedicated student' }
+            ];
+
+            const GURUJI_HINTS = [
+                'MCQ elimination: rule out extreme absolute options first, then check units.',
+                'In Physics numericals, always write Given → Formula → Substitution → SI Unit.',
+                'For Maths proofs, state the theorem name before applying it.'
+            ];
+
+            const GURUJI_FORMULAS = [
+                'Kinematics: v = u + at • s = ut + ½at² • v² - u² = 2as',
+                'Quadratic Roots: x = [-b ± √(b² - 4ac)] / 2a',
+                'Ohm’s Law: V = IR • Power: P = VI = I²R = V²/R'
+            ];
+
+            const GURUJI_NOTES = [
+                'JAC/NCERT Class 9 Revision: Focus on cell organelles, Newton laws, polynomials & Euclid axioms.',
+                'Spaced Repetition: Revisit missed MCQs after 24h, 3d, and 7d.'
+            ];
+
+            function defaultArcade() {
+                const obj = {};
+                ['balloon', 'match', 'spell', 'emoji'].forEach(g => {
+                    obj[g] = { unlocked: 1, stars: {} };
+                });
+                return obj;
+            }
+
+            function defaultState() {
+                return {
+                    name: 'Student',
+                    board: 'JAC',
+                    cls: 9,
+                    lang: 'hi',
+                    subject: 'ALL',
+                    soundOn: true,
+                    motionOn: true,
+                    xp: 0,
+                    streak: 1,
+                    bestScore: 0,
+                    medals: { gold: 0, silver: 0, bronze: 0 },
+                    apiKey: '',
+                    arenaScore: 0,
+                    arenaRounds: 0,
+                    arcade: defaultArcade()
+                };
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return defaultState();
+                    const parsed = JSON.parse(raw);
+                    return { ...defaultState(), ...parsed, medals: { ...defaultState().medals, ...(parsed.medals || {}) }, arcade: { ...defaultArcade(), ...(parsed.arcade || {}) } };
+                } catch {
+                    return defaultState();
+                }
+            }
+
+            let state = loadState();
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch {
+                    // ignore storage quota errors
+                }
+            }
+
+            const runtime = {
+                currentScreen: 'home',
+                mcqQuestions: [],
+                mcqIndex: 0,
+                mcqScore: 0,
+                mcqAnswered: false,
+                mcqSubject: state.subject || 'ALL',
+                mcqSource: 'NCERT Bank',
+                subjFilter: state.subject || 'ALL',
+                subjIndex: 0,
+                roomCode: '4921',
+                onlineRoster: [],
+                onlineBuckets: new Int32Array(12),
+                onlineBoardFilter: 'ALL',
+                onlineSearch: '',
+                onlinePage: 0,
+                onlineLastSimTs: 0,
+                onlineSimQueued: false,
+                onlineAvgScore: 0,
+                serverSync: { status: 'Cached', latencyMs: null, lastSync: null, cdnOk: false, triviaOk: false },
+                orbitCompact: false,
+                activeGame: 'balloon',
+                activeLevel: 1,
+                gameTimerId: null,
+                gameRafId: null,
+                matchSelected: null,
+                matchMatched: [],
+                emojiInput: '',
+                spellFuseStart: 0,
+                spellFuseDuration: 12000
+            };
+
+            function safeSetText(id, text) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = document.getElementById('toast-banner');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+            }
+
+            function triggerRouteLoader() {
+                const bar = document.getElementById('route-loader');
+                if (!bar) return;
+                bar.style.opacity = '1';
+                bar.style.width = '68%';
+                setTimeout(() => { bar.style.width = '100%'; }, 90);
+                setTimeout(() => { bar.style.opacity = '0'; bar.style.width = '0%'; }, 320);
+            }
+
+            function openScreen(name) {
+                triggerRouteLoader();
+                runtime.currentScreen = name;
+                document.querySelectorAll('.screen').forEach(sec => {
+                    sec.classList.toggle('hidden', sec.id !== `screen-${name}`);
+                });
+                document.querySelectorAll('.dock-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.dataset.dock === name);
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (name === 'online') {
+                    ensureOnlineRoster();
+                    renderOnlineArena();
+                } else if (name === 'trophy') {
+                    drawTrophyCanvas();
+                } else if (name === 'arcade') {
+                    renderArcadeGrid();
+                    startArcadeLevel(runtime.activeGame, runtime.activeLevel);
+                } else if (name === 'subjective') {
+                    renderSubjective();
+                }
+            }
+
+            // Seeded PRNG for deterministic 1,000-player roster
+            function mulberry32(seed) {
+                let a = seed >>> 0;
+                return function () {
+                    a |= 0;
+                    a = (a + 0x6d2b79f5) | 0;
+                    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+
+            function ensureOnlineRoster() {
+                if (runtime.onlineRoster.length === ARENA_TOTAL) return;
+                const rng = mulberry32(202709);
+                const firsts = ['Aarav', 'Riya', 'Aditya', 'Priya', 'Rohan', 'Ananya', 'Vikram', 'Neha', 'Kabir', 'Pooja', 'Dev', 'Kavita'];
+                const cities = ['Ranchi', 'Dhanbad', 'Patna', 'Lucknow', 'Delhi', 'Jamshedpur', 'Bokaro', 'Varanasi', 'Jaipur', 'Raipur'];
+                const boards = ['JAC', 'CBSE', 'BSEB', 'UP'];
+                const list = [];
+                for (let i = 0; i < ARENA_TOTAL; i++) {
+                    const board = boards[i % boards.length];
+                    const name = `${firsts[Math.floor(rng() * firsts.length)]}_${100 + i}`;
+                    const city = cities[Math.floor(rng() * cities.length)];
+                    const score = Math.floor(rng() * 140) + (i % 7) * 12;
+                    list.push({ id: i + 1, name, board, city, score, isUser: false });
+                }
+                runtime.onlineRoster = list;
+                recomputeArenaBuckets();
+            }
+
+            function recomputeArenaBuckets() {
+                const buckets = new Int32Array(12);
+                let sum = 0;
+                for (let i = 0; i < runtime.onlineRoster.length; i++) {
+                    const sc = runtime.onlineRoster[i].score;
+                    sum += sc;
+                    const idx = Math.min(11, Math.max(0, Math.floor(sc / 50)));
+                    buckets[idx]++;
+                }
+                runtime.onlineBuckets = buckets;
+                runtime.onlineAvgScore = Math.round(sum / Math.max(1, runtime.onlineRoster.length));
+            }
+
+            function getUserRank() {
+                ensureOnlineRoster();
+                const userScore = state.arenaScore || 0;
+                let ahead = 0;
+                for (let i = 0; i < runtime.onlineRoster.length; i++) {
+                    if (runtime.onlineRoster[i].score > userScore) ahead++;
+                }
+                return ahead + 1;
+            }
+
+            function simulateArenaRound() {
+                ensureOnlineRoster();
+                const now = Date.now();
+                if (now - runtime.onlineLastSimTs < 250) {
+                    if (!runtime.onlineSimQueued) {
+                        runtime.onlineSimQueued = true;
+                        setTimeout(() => { runtime.onlineSimQueued = false; simulateArenaRound(); }, 260);
+                    }
+                    return;
+                }
+                runtime.onlineLastSimTs = now;
+                const rng = mulberry32(now & 0xffffffff);
+                for (let i = 0; i < runtime.onlineRoster.length; i++) {
+                    runtime.onlineRoster[i].score += Math.floor(rng() * 35);
+                }
+                state.arenaScore = (state.arenaScore || 0) + 25;
+                state.arenaRounds = (state.arenaRounds || 0) + 1;
+                state.xp += 30;
+                saveState();
+                recomputeArenaBuckets();
+                applyUI();
+                renderOnlineArena();
+                showToast('⚡ Live Exam Round simulated (+25 pts, +30 XP)');
+            }
+
+            function renderOnlineArena() {
+                ensureOnlineRoster();
+                const userRank = getUserRank();
+                const userScore = state.arenaScore || 0;
+                const percentile = (((ARENA_TOTAL - userRank) / ARENA_TOTAL) * 100).toFixed(1);
+                safeSetText('arena-my-rank', `#${userRank} / 1,000`);
+                safeSetText('arena-my-score', `${userScore} pts`);
+                safeSetText('arena-avg-score', `${runtime.onlineAvgScore} pts`);
+                safeSetText('arena-percentile', `${percentile}%`);
+                safeSetText('room-meta-text', `Room #${runtime.roomCode} • Subject: ${state.subject || 'ALL'} • Seeded JAC/CBSE/BSEB/UP Roster`);
+
+                const combined = [
+                    ...runtime.onlineRoster,
+                    { id: 0, name: `${state.name} (You)`, board: state.board, city: `Class ${state.cls}`, score: userScore, isUser: true }
+                ].sort((a, b) => b.score - a.score);
+
+                const q = (runtime.onlineSearch || '').trim().toLowerCase();
+                const filtered = combined.filter(row => {
+                    const boardOk = runtime.onlineBoardFilter === 'ALL' || row.board === runtime.onlineBoardFilter;
+                    const textOk = !q || row.name.toLowerCase().includes(q) || row.city.toLowerCase().includes(q);
+                    return boardOk && textOk;
+                });
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / ARENA_PAGE_SIZE));
+                runtime.onlinePage = Math.min(Math.max(0, runtime.onlinePage), totalPages - 1);
+                const start = runtime.onlinePage * ARENA_PAGE_SIZE;
+                const slice = filtered.slice(start, start + ARENA_PAGE_SIZE);
+
+                const tbody = document.getElementById('arena-tbody');
+                if (tbody) {
+                    const frag = document.createDocumentFragment();
+                    slice.forEach((row, idx) => {
+                        const tr = document.createElement('tr');
+                        tr.className = row.isUser ? 'bg-cyan-400/15 text-cyan-200 font-bold' : 'text-slate-200';
+                        tr.innerHTML = `
+                            <td class="py-2 px-3">#${start + idx + 1}</td>
+                            <td class="py-2 px-3">${escapeHtml(row.name)}</td>
+                            <td class="py-2 px-3">${escapeHtml(row.board)}</td>
+                            <td class="py-2 px-3 text-slate-400">${escapeHtml(row.city)}</td>
+                            <td class="py-2 px-3 text-right font-mono">${row.score}</td>
+                        `;
+                        frag.appendChild(tr);
+                    });
+                    tbody.innerHTML = '';
+                    tbody.appendChild(frag);
+                }
+                safeSetText('arena-page-info', `Page ${runtime.onlinePage + 1} / ${totalPages} (${filtered.length} rows)`);
+            }
+
+            function escapeHtml(str) {
+                return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            }
+
+            // Fisher-Yates shuffle keeping correct option tracked
+            function shuffleQuestion(item) {
+                const pairs = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+                for (let i = pairs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+                }
+                return {
+                    ...item,
+                    opts: pairs.map(p => p.text),
+                    ans: pairs.findIndex(p => p.isCorrect)
+                };
+            }
+
+            function build50Questions(useProceduralMix = false) {
+                const base = NCERT_BANK[state.cls] || NCERT_BANK[9];
+                const pool = runtime.mcqSubject === 'ALL' ? base : base.filter(q => q.subj === runtime.mcqSubject);
+                const sourcePool = pool.length ? pool : base;
+                const list = [];
+                for (let i = 0; i < 50; i++) {
+                    if (useProceduralMix && i % 3 === 0) {
+                        const a = (i * 3 + state.cls) % 19 + 4;
+                        const b = (i % 7) + 2;
+                        const correct = a * b;
+                        const rawOpts = [String(correct), String(correct + b), String(Math.max(1, correct - a)), String(a + b)];
+                        list.push(shuffleQuestion({
+                            subj: 'MATH',
+                            q: `[∞ Procedural • Class ${state.cls}] Compute ${a} × ${b} for kinetic scaling:`,
+                            opts: rawOpts,
+                            ans: 0,
+                            exp: `Direct product: ${a} × ${b} = ${correct}.`
+                        }));
+                    } else {
+                        const tpl = sourcePool[i % sourcePool.length];
+                        list.push(shuffleQuestion({ ...tpl, q: `Q${i + 1}. ${tpl.q}` }));
+                    }
+                }
+                return list;
+            }
+
+            function start50Match(useProceduralMix = false) {
+                runtime.mcqQuestions = build50Questions(useProceduralMix);
+                runtime.mcqIndex = 0;
+                runtime.mcqScore = 0;
+                runtime.mcqAnswered = false;
+                runtime.mcqSource = useProceduralMix ? '∞ Procedural' : `NCERT C${state.cls}`;
+                document.getElementById('mcq-result-box')?.classList.add('hidden');
+                document.getElementById('mcq-active-box')?.classList.remove('hidden');
+                openScreen('mcq');
+                renderMcqQuestion();
+            }
+
+            function renderMcqQuestion() {
+                const q = runtime.mcqQuestions[runtime.mcqIndex];
+                if (!q) return;
+                runtime.mcqAnswered = false;
+                safeSetText('mcq-progress-label', `Question ${runtime.mcqIndex + 1} / ${runtime.mcqQuestions.length}`);
+                safeSetText('mcq-source-badge', `${runtime.mcqSource} • ${q.subj}`);
+                safeSetText('mcq-score-label', `Score: ${runtime.mcqScore}`);
+                const pct = ((runtime.mcqIndex + 1) / runtime.mcqQuestions.length) * 100;
+                const bar = document.getElementById('mcq-progress-bar');
+                if (bar) bar.style.width = `${pct}%`;
+
+                safeSetText('mcq-question-text', q.q);
+                const expBox = document.getElementById('mcq-explanation-box');
+                if (expBox) { expBox.classList.add('hidden'); expBox.textContent = ''; }
+
+                const grid = document.getElementById('mcq-options-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                q.opts.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'mcq-opt-btn btn-press text-left p-3.5 rounded-xl bg-white/8 border border-white/15 text-xs sm:text-sm font-semibold text-white hover:border-cyan-400';
+                    btn.dataset.idx = String(idx);
+                    btn.innerHTML = `<span class="font-black text-cyan-300 mr-2">${letters[idx]}.</span>${escapeHtml(opt)}`;
+                    grid.appendChild(btn);
+                });
+            }
+
+            function handleMcqOption(idx) {
+                if (runtime.mcqAnswered) return;
+                runtime.mcqAnswered = true;
+                const q = runtime.mcqQuestions[runtime.mcqIndex];
+                const buttons = document.querySelectorAll('.mcq-opt-btn');
+                buttons.forEach((b, i) => {
+                    if (i === q.ans) b.className = 'mcq-opt-btn text-left p-3.5 rounded-xl bg-emerald-500/25 border border-emerald-400 text-xs sm:text-sm font-bold text-emerald-100';
+                    else if (i === idx) b.className = 'mcq-opt-btn text-left p-3.5 rounded-xl bg-rose-500/25 border border-rose-400 text-xs sm:text-sm font-bold text-rose-100';
+                });
+                if (idx === q.ans) {
+                    runtime.mcqScore++;
+                    state.xp += 10;
+                    state.arenaScore = (state.arenaScore || 0) + 10;
+                }
+                const expBox = document.getElementById('mcq-explanation-box');
+                if (expBox) {
+                    expBox.textContent = `📌 ${q.exp}`;
+                    expBox.classList.remove('hidden');
+                }
+                safeSetText('mcq-score-label', `Score: ${runtime.mcqScore}`);
+                saveState();
+                applyUI();
+            }
+
+            function nextMcqQuestion() {
+                if (runtime.mcqIndex + 1 < runtime.mcqQuestions.length) {
+                    runtime.mcqIndex++;
+                    renderMcqQuestion();
+                } else {
+                    finish50Match();
+                }
+            }
+
+            function finish50Match() {
+                document.getElementById('mcq-active-box')?.classList.add('hidden');
+                const resBox = document.getElementById('mcq-result-box');
+                if (!resBox) return;
+                resBox.classList.remove('hidden');
+                const sc = runtime.mcqScore;
+                if (sc > state.bestScore) state.bestScore = sc;
+                let icon = '📘', title = 'Keep Practicing!';
+                if (sc >= 40) { icon = '🥇'; title = 'Gold Podium!'; state.medals.gold++; }
+                else if (sc >= 30) { icon = '🥈'; title = 'Silver Podium!'; state.medals.silver++; }
+                else if (sc >= 25) { icon = '🥉'; title = 'Bronze Podium!'; state.medals.bronze++; }
+                saveState();
+                applyUI();
+                safeSetText('result-medal-icon', icon);
+                safeSetText('result-medal-title', title);
+                safeSetText('result-summary-text', `${state.name} scored ${sc} / 50 on ${state.board} Class ${state.cls}.`);
+                if (typeof confetti === 'function' && sc >= 25) {
+                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
+                }
+            }
+
+            async function syncLiveTrivia() {
+                showToast('🔄 Syncing live trivia questions...');
+                const ctrl = new AbortController();
+                const tid = setTimeout(() => ctrl.abort(), 6000);
+                try {
+                    const res = await fetch('https://opentdb.com/api.php?amount=5&type=multiple', { signal: ctrl.signal });
+                    clearTimeout(tid);
+                    if (!res.ok) throw new Error('HTTP');
+                    const data = await res.json();
+                    const decode = (s) => {
+                        const t = document.createElement('textarea');
+                        t.innerHTML = s;
+                        return t.value;
+                    };
+                    const liveQs = (data.results || []).map((item, i) => {
+                        const opts = [decode(item.correct_answer), ...item.incorrect_answers.map(decode)];
+                        return shuffleQuestion({
+                            subj: 'LIVE',
+                            q: `[Live Trivia #${i + 1}] ${decode(item.question)}`,
+                            opts,
+                            ans: 0,
+                            exp: `Verified from Open Trivia DB (${decode(item.category)}).`
+                        });
+                    });
+                    if (liveQs.length) {
+                        runtime.mcqQuestions = [...liveQs, ...runtime.mcqQuestions.slice(liveQs.length)];
+                        runtime.mcqIndex = 0;
+                        runtime.mcqSource = 'Live Trivia';
+                        renderMcqQuestion();
+                        showToast('✅ Live Trivia synced!');
+                    }
+                } catch {
+                    clearTimeout(tid);
+                    showToast('⚡ Offline — keeping NCERT bank');
+                }
+            }
+
+            // Subjective Mode
+            function getFilteredSubjective() {
+                const list = runtime.subjFilter === 'ALL'
+                    ? SUBJECTIVE_BANK
+                    : SUBJECTIVE_BANK.filter(item => item.subj === runtime.subjFilter);
+                return list.length ? list : SUBJECTIVE_BANK;
+            }
+
+            function renderSubjective() {
+                const list = getFilteredSubjective();
+                runtime.subjIndex = Math.min(Math.max(0, runtime.subjIndex), list.length - 1);
+                const item = list[runtime.subjIndex];
+                safeSetText('subj-counter', `Question ${runtime.subjIndex + 1} / ${list.length}`);
+                safeSetText('subj-chapter-tag', `Class ${item.cls} • ${item.subj} • ${item.chap}`);
+                safeSetText('subj-question', item.q);
+                const box = document.getElementById('subj-model-box');
+                if (box) { box.classList.add('hidden'); box.textContent = item.ans; }
+            }
+
+            // 40-Level Arcade
+            function clearGameTimers() {
+                if (runtime.gameTimerId) { clearInterval(runtime.gameTimerId); runtime.gameTimerId = null; }
+                if (runtime.gameRafId) { cancelAnimationFrame(runtime.gameRafId); runtime.gameRafId = null; }
+            }
+
+            function renderArcadeGrid() {
+                const game = runtime.activeGame;
+                const arc = state.arcade[game] || { unlocked: 1, stars: {} };
+                const names = { balloon: 'Balloon Pop', match: 'Word Match', spell: 'Spelling Battle', emoji: 'Emoji Guess' };
+                safeSetText('arcade-game-heading', `${names[game]} — 10 Levels`);
+                let totalStars = 0;
+                Object.values(state.arcade).forEach(g => {
+                    Object.values(g.stars || {}).forEach(s => { totalStars += Number(s) || 0; });
+                });
+                safeSetText('arcade-stars-summary', `⭐ ${totalStars} / 120`);
+                safeSetText('hud-arcade-stars', `⭐ ${totalStars}/120 Drills`);
+
+                document.querySelectorAll('.arcade-tab').forEach(btn => {
+                    const active = btn.dataset.game === game;
+                    btn.className = active
+                        ? 'arcade-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950'
+                        : 'arcade-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-200';
+                });
+
+                const grid = document.getElementById('arcade-levels-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                for (let lvl = 1; lvl <= 10; lvl++) {
+                    const unlocked = lvl <= (arc.unlocked || 1);
+                    const st = arc.stars?.[lvl] || 0;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-press py-2 rounded-xl text-xs font-black border ${
+                        lvl === runtime.activeLevel
+                            ? 'bg-amber-400 text-slate-950 border-amber-300'
+                            : unlocked
+                                ? 'bg-white/10 text-white border-white/15'
+                                : 'bg-black/50 text-slate-600 border-white/5 opacity-60'
+                    }`;
+                    btn.textContent = unlocked ? `${lvl}${'★'.repeat(st)}` : `🔒${lvl}`;
+                    btn.dataset.lvl = String(lvl);
+                    btn.disabled = !unlocked;
+                    grid.appendChild(btn);
+                }
+            }
+
+            function completeArcadeLevel(game, lvl, stars = 3) {
+                const arc = state.arcade[game];
+                arc.stars[lvl] = Math.max(arc.stars[lvl] || 0, stars);
+                if (lvl < 10 && arc.unlocked < lvl + 1) arc.unlocked = lvl + 1;
+                state.xp += 25 * stars;
+                saveState();
+                applyUI();
+                renderArcadeGrid();
+                showToast(`🎉 Level ${lvl} cleared! +${25 * stars} XP`);
+            }
+
+            function startArcadeLevel(game, lvl) {
+                clearGameTimers();
+                runtime.activeGame = game;
+                runtime.activeLevel = lvl;
+                renderArcadeGrid();
+                const stage = document.getElementById('arcade-stage');
+                if (!stage) return;
+
+                if (game === 'balloon') {
+                    const pair = WORD_PAIRS[(lvl - 1) % WORD_PAIRS.length];
+                    const distractors = WORD_PAIRS.filter(p => p[0] !== pair[0]).slice(0, 3).map(p => p[0]);
+                    const choices = [...distractors, pair[0]].sort(() => Math.random() - 0.5);
+                    stage.innerHTML = `
+                        <div class="text-center space-y-2">
+                            <div class="text-xs text-cyan-300 font-bold">Level ${lvl} • Pop the English match for "${pair[1]}"</div>
+                            <div class="flex flex-wrap justify-center gap-3 pt-4">
+                                ${choices.map(w => `<button type="button" data-balloon="${w}" class="balloon-chip btn-press px-5 py-4 rounded-full bg-gradient-to-br from-cyan-400/30 to-indigo-500/30 border border-cyan-300/50 text-white font-black text-sm">🎈 ${w}</button>`).join('')}
+                            </div>
+                        </div>`;
+                } else if (game === 'match') {
+                    const pairs = WORD_PAIRS.slice(0, 4).map((p, i) => ({ id: i, en: p[0], hi: p[1] }));
+                    const tiles = [
+                        ...pairs.map(p => ({ key: `en-${p.id}`, id: p.id, label: p.en })),
+                        ...pairs.map(p => ({ key: `hi-${p.id}`, id: p.id, label: p.hi }))
+                    ].sort(() => Math.random() - 0.5);
+                    runtime.matchSelected = null;
+                    runtime.matchMatched = [];
+                    stage.innerHTML = `
+                        <div class="text-xs text-amber-300 font-bold mb-3">Level ${lvl} • Match all 4 English ↔ Hindi pairs</div>
+                        <div id="match-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${tiles.map(t => `<button type="button" data-match-id="${t.id}" data-match-key="${t.key}" class="match-tile btn-press p-3.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">${escapeHtml(t.label)}</button>`).join('')}
+                        </div>`;
+                } else if (game === 'spell') {
+                    const item = SPELL_ITEMS[(lvl - 1) % SPELL_ITEMS.length];
+                    runtime.spellFuseStart = performance.now();
+                    runtime.spellFuseDuration = Math.max(6000, 13000 - lvl * 500);
+                    stage.innerHTML = `
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-rose-300">Level ${lvl} • Spelling Battle</span>
+                                <span id="fuse-text" class="font-mono text-amber-300">100%</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                                <div id="fuse-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width:100%"></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                                ${item.opts.map(opt => `<button type="button" data-spell="${opt}" class="btn-press p-3.5 rounded-xl bg-white/10 border border-white/15 text-sm font-bold text-white hover:border-cyan-400">${escapeHtml(opt)}</button>`).join('')}
+                            </div>
+                        </div>`;
+                    const tick = (now) => {
+                        const rem = Math.max(0, 1 - (now - runtime.spellFuseStart) / runtime.spellFuseDuration);
+                        const bar = document.getElementById('fuse-bar');
+                        const txt = document.getElementById('fuse-text');
+                        if (bar) bar.style.width = `${(rem * 100).toFixed(1)}%`;
+                        if (txt) txt.textContent = `${Math.ceil(rem * 100)}%`;
+                        if (rem > 0) runtime.gameRafId = requestAnimationFrame(tick);
+                        else showToast('⏰ Time up! Try again.');
+                    };
+                    runtime.gameRafId = requestAnimationFrame(tick);
+                } else {
+                    const item = EMOJI_ITEMS[(lvl - 1) % EMOJI_ITEMS.length];
+                    runtime.emojiInput = '';
+                    const letters = (item.word + 'XYZ').split('').sort(() => Math.random() - 0.5);
+                    stage.innerHTML = `
+                        <div class="text-center space-y-4">
+                            <div class="text-4xl">${item.emoji}</div>
+                            <div class="text-xs text-slate-400">${escapeHtml(item.hint)}</div>
+                            <div id="emoji-answer-slot" class="text-xl font-black tracking-widest text-cyan-300 min-h-[32px]">_</div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                ${letters.map(ch => `<button type="button" data-letter="${ch}" class="btn-press w-10 h-10 rounded-xl bg-white/10 border border-white/15 font-black text-white">${ch}</button>`).join('')}
+                            </div>
+                            <button id="btn-emoji-clear" type="button" class="btn-press px-4 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-slate-300">Clear</button>
+                        </div>`;
+                }
+            }
+
+            // Trophy PNG Canvas
+            function drawTrophyCanvas() {
+                const canvas = document.getElementById('trophy-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const rank = getUserRank();
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, '#0f1035');
+                grad.addColorStop(0.35, '#2e1065');
+                grad.addColorStop(0.7, '#0c4a6e');
+                grad.addColorStop(1, '#064e3b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Soft aurora orbs
+                const orb1 = ctx.createRadialGradient(180, 120, 10, 180, 120, 260);
+                orb1.addColorStop(0, 'rgba(232, 121, 249, 0.35)');
+                orb1.addColorStop(1, 'transparent');
+                ctx.fillStyle = orb1;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const orb2 = ctx.createRadialGradient(740, 400, 10, 740, 400, 280);
+                orb2.addColorStop(0, 'rgba(34, 211, 238, 0.30)');
+                orb2.addColorStop(1, 'transparent');
+                ctx.fillStyle = orb2;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Colorful prismatic border
+                const borderGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                borderGrad.addColorStop(0, '#22d3ee');
+                borderGrad.addColorStop(0.35, '#e879f9');
+                borderGrad.addColorStop(0.7, '#fbbf24');
+                borderGrad.addColorStop(1, '#34d399');
+                ctx.strokeStyle = borderGrad;
+                ctx.lineWidth = 6;
+                ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('PADHLE • SHAYARI TROPHY', 60, 92);
+
+                ctx.fillStyle = '#67e8f9';
+                ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`RANK #${rank} / 1,000   •   ${state.board} Class ${state.cls}   •   ${state.xp} XP`, 60, 142);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(state.name, 60, 225);
+
+                ctx.fillStyle = '#f5d0fe';
+                ctx.font = '600 28px "Noto Sans Devanagari", sans-serif';
+                ctx.fillText('“सितारों से आगे जहाँ और भी हैं,', 60, 320);
+                ctx.fillText('मेहनत के दीप से हर राह रोशन है।”', 60, 372);
+
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`Room #${runtime.roomCode} • Best MCQ: ${state.bestScore}/50 • Streak: ${state.streak}d`, 60, 472);
+            }
+
+            function downloadTrophyPhoto() {
+                drawTrophyCanvas();
+                const canvas = document.getElementById('trophy-canvas');
+                if (!canvas) return;
+                const link = document.createElement('a');
+                link.download = `PadhLe_Trophy_${state.name.replace(/\s+/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('🏆 Shayari Trophy PNG downloaded!');
+            }
+
+            // Guruji AI + Offline Library
+            function buildOfflineGurujiReply(prompt) {
+                const p = prompt.toLowerCase();
+                if (p.includes('newton') || p.includes('motion')) return 'Newton’s laws govern inertia (F=0), F=ma, and action-reaction pairs. Always convert mass to kg and time to seconds.';
+                if (p.includes('photo')) return 'Photosynthesis: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ in presence of sunlight and chlorophyll inside chloroplasts.';
+                if (p.includes('pythag')) return 'In a right triangle, hypotenuse² = base² + perpendicular². Useful for coordinate distance and vectors.';
+                return `Offline Library (${state.board} Class ${state.cls}): Break "${prompt}" into definitions, key formula, 1 solved example, and 2 NCERT exercise checks.`;
+            }
+
+            function appendGurujiBubble(role, text) {
+                const log = document.getElementById('guruji-chat-log');
+                if (!log) return;
+                const div = document.createElement('div');
+                div.className = role === 'user'
+                    ? 'rounded-2xl bg-cyan-400/15 border border-cyan-400/35 p-3 text-xs text-cyan-100 ml-6'
+                    : 'rounded-2xl bg-white/8 border border-white/10 p-3 text-xs text-slate-100 mr-4 leading-relaxed';
+                div.textContent = text;
+                log.appendChild(div);
+                log.scrollTop = log.scrollHeight;
+            }
+
+            async function sendGurujiMessage() {
+                const input = document.getElementById('guruji-input');
+                if (!input) return;
+                const text = input.value.trim();
+                if (!text) return;
+                input.value = '';
+                appendGurujiBubble('user', text);
+
+                if (!state.apiKey) {
+                    appendGurujiBubble('bot', buildOfflineGurujiReply(text));
+                    return;
+                }
+
+                const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+                for (const model of models) {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 7000);
+                    try {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            signal: ctrl.signal,
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: `You are Guruji for Indian ${state.board} Class ${state.cls} student. Reply concisely: ${text}` }] }]
+                            })
+                        });
+                        clearTimeout(tid);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (reply) {
+                            appendGurujiBubble('bot', reply);
+                            return;
+                        }
+                    } catch {
+                        clearTimeout(tid);
+                    }
+                }
+                appendGurujiBubble('bot', buildOfflineGurujiReply(text));
+            }
+
+            function renderGurujiTabsContent() {
+                const hintsEl = document.getElementById('gtab-hints');
+                if (hintsEl) hintsEl.innerHTML = GURUJI_HINTS.map(h => `<div class="rounded-xl bg-white/8 p-3 text-xs text-amber-100">${escapeHtml(h)}</div>`).join('');
+                const formEl = document.getElementById('gtab-formulas');
+                if (formEl) formEl.innerHTML = GURUJI_FORMULAS.map(f => `<div class="rounded-xl bg-white/8 p-3 text-xs font-mono text-cyan-200">${escapeHtml(f)}</div>`).join('');
+                const notesEl = document.getElementById('gtab-notes');
+                if (notesEl) notesEl.innerHTML = GURUJI_NOTES.map(n => `<div class="rounded-xl bg-white/8 p-3 text-xs text-emerald-100">${escapeHtml(n)}</div>`).join('');
+            }
+
+            function toggleGuruji(forceOpen) {
+                const drawer = document.getElementById('guruji-drawer');
+                if (!drawer) return;
+                const willOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('translate-x-full');
+                drawer.classList.toggle('translate-x-full', !willOpen);
+            }
+
+            // Server Library Sync
+            function renderServerSyncTelemetry() {
+                const sync = runtime.serverSync;
+                const ncertCount = Object.values(NCERT_BANK).reduce((sum, arr) => sum + arr.length, 0);
+                const lat = typeof sync.latencyMs === 'number' ? `${sync.latencyMs} ms` : '-- ms';
+                const last = sync.lastSync ? new Date(sync.lastSync).toLocaleTimeString() : 'Not yet synced';
+                safeSetText('server-sync-telemetry', `Status: ${sync.status} • Cache: ${ncertCount} NCERT + ${ARENA_TOTAL} Arena • Latency: ${lat} • Last: ${last}`);
+                safeSetText('hud-lib-status', `☁️ ${sync.status}`);
+                safeSetText('header-sync-badge', `☁️ ${sync.status} (${lat})`);
+                safeSetText('card-lib-meta', `CDN: ${sync.cdnOk ? 'OK' : 'Fallback'} • Trivia: ${sync.triviaOk ? 'OK' : 'Ready'} • ${lat}`);
+            }
+
+            async function testServerLibrarySync() {
+                showToast('☁️ Testing Online Library & Server Sync...');
+                const t0 = performance.now();
+                const ping = async (url) => {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 5000);
+                    try {
+                        const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+                        clearTimeout(tid);
+                        return r.ok;
+                    } catch {
+                        clearTimeout(tid);
+                        return false;
+                    }
+                };
+                const [cdnRes, triviaRes] = await Promise.allSettled([
+                    ping('https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/package.json'),
+                    ping('https://opentdb.com/api.php?amount=1&type=multiple')
+                ]);
+                const cdnOk = cdnRes.status === 'fulfilled' && Boolean(cdnRes.value);
+                const triviaOk = triviaRes.status === 'fulfilled' && Boolean(triviaRes.value);
+                const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+                runtime.serverSync = {
+                    status: (cdnOk || triviaOk) ? 'Online' : 'Offline Cache',
+                    latencyMs,
+                    lastSync: Date.now(),
+                    cdnOk,
+                    triviaOk
+                };
+                renderServerSyncTelemetry();
+                showToast((cdnOk || triviaOk) ? `✅ Server Sync OK (${latencyMs} ms)` : `⚡ Offline Cache Active (${latencyMs} ms)`);
+            }
+
+            function renderClassPills() {
+                const row = document.getElementById('class-pills-row');
+                if (!row) return;
+                row.innerHTML = '';
+                [8, 9, 10, 11, 12].forEach(cls => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const active = state.cls === cls;
+                    btn.className = `btn-press px-3.5 py-1.5 rounded-full text-xs font-extrabold border ${
+                        active ? 'bg-cyan-400 text-slate-950 border-cyan-300' : 'bg-white/8 text-slate-300 border-white/15'
+                    }`;
+                    btn.textContent = state.lang === 'hi' ? `कक्षा ${cls}` : `Class ${cls}`;
+                    btn.addEventListener('click', () => {
+                        state.cls = cls;
+                        saveState();
+                        applyUI();
+                        showToast(`${state.board} • Class ${cls}`);
+                    });
+                    row.appendChild(btn);
+                });
+            }
+
+            function applyUI() {
+                const level = Math.floor(state.xp / 150) + 1;
+                const xpPct = Math.max(6, Math.min(100, ((state.xp % 150) / 150) * 100));
+                safeSetText('board-class-badge', `${state.board} • Class ${state.cls}`);
+                safeSetText('sun-board-tag', `${state.board} • C${state.cls}`);
+                safeSetText('sun-label-main', state.lang === 'hi' ? 'परीक्षा' : 'EXAM');
+                safeSetText('player-name-display', state.name);
+                safeSetText('player-level-badge', `Lv. ${level}`);
+                safeSetText('hud-streak', state.lang === 'hi' ? `🔥 ${state.streak} दिन` : `🔥 ${state.streak}d`);
+                safeSetText('hud-best', `🏆 ${state.bestScore}/50`);
+                safeSetText('hud-medals', `🥇${state.medals.gold} 🥈${state.medals.silver} 🥉${state.medals.bronze}`);
+                safeSetText('hud-xp', `${state.xp} XP`);
+                const xpBar = document.getElementById('hud-xp-bar');
+                if (xpBar) xpBar.style.width = `${xpPct}%`;
+
+                document.querySelectorAll('.board-pick-btn').forEach(b => {
+                    const on = b.dataset.board === state.board;
+                    b.className = `board-pick-btn btn-press py-2 rounded-xl font-black text-xs ${on ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-white'}`;
+                });
+                document.querySelectorAll('.cls-pick-btn').forEach(b => {
+                    const on = Number(b.dataset.cls) === state.cls;
+                    b.className = `cls-pick-btn btn-press py-2 rounded-xl font-black text-xs ${on ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-white'}`;
+                });
+                document.querySelectorAll('.lang-pick-btn').forEach(b => {
+                    const on = b.dataset.lang === state.lang;
+                    b.className = `lang-pick-btn btn-press py-2 rounded-xl font-black text-xs ${on ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white'}`;
+                });
+
+                const inlineKey = document.getElementById('guruji-inline-key');
+                if (inlineKey && document.activeElement !== inlineKey) inlineKey.value = state.apiKey || '';
+                const modalKey = document.getElementById('apikey-modal-input');
+                if (modalKey && document.activeElement !== modalKey) modalKey.value = state.apiKey || '';
+                const settingsKey = document.getElementById('settings-apikey-input');
+                if (settingsKey && document.activeElement !== settingsKey) settingsKey.value = state.apiKey || '';
+                const settingsName = document.getElementById('settings-name-input');
+                if (settingsName && document.activeElement !== settingsName) settingsName.value = state.name || '';
+                safeSetText('guruji-status-badge', state.apiKey ? '● Gemini Key Active + Offline Brain' : '● Ready (Offline Library + Gemini)');
+                safeSetText('settings-key-status', state.apiKey ? '✅ Gemini Key Saved' : 'Offline Brain Ready');
+                safeSetText('header-settings-label', state.lang === 'hi' ? 'सेटिंग्स' : 'Settings');
+                safeSetText('state-sound-badge', state.soundOn ? 'ON' : 'OFF');
+                safeSetText('state-motion-badge', state.motionOn ? 'ON' : 'OFF');
+                document.body.classList.toggle('reduce-motion-active', !state.motionOn);
+
+                const dockLabels = state.lang === 'hi'
+                    ? { home: 'होम', mcq: '50-MCQ', subjective: 'लिखित', online: '1K एरीना', settings: 'सेटिंग्स' }
+                    : { home: 'Home', mcq: '50-MCQ', subjective: 'Subjective', online: '1K Arena', settings: 'Settings' };
+                Object.entries(dockLabels).forEach(([k, v]) => {
+                    const el = document.querySelector(`[data-dock-label="${k}"]`);
+                    if (el) el.textContent = v;
+                });
+
+                // Sync global subject badges & chips everywhere
+                const subjMeta = {
+                    ALL: { hi: '🌐 सभी (ALL)', en: '🌐 ALL', short: 'ALL' },
+                    SCI: { hi: '🔬 विज्ञान (SCI)', en: '🔬 SCI', short: 'SCI' },
+                    MATH: { hi: '📐 गणित (MATH)', en: '📐 MATH', short: 'MATH' },
+                    SST: { hi: '🌍 सा. विज्ञान (SST)', en: '🌍 SST', short: 'SST' },
+                    LANG: { hi: '📖 हिंदी/English', en: '📖 LANG', short: 'LANG' }
+                };
+                const curSubj = state.subject || 'ALL';
+                const info = subjMeta[curSubj] || subjMeta.ALL;
+                const badgeText = state.lang === 'hi' ? info.hi : info.en;
+                safeSetText('active-subject-pill', badgeText);
+                safeSetText('badge-mcq-subj', info.short);
+                safeSetText('badge-subj-subj', info.short);
+                safeSetText('badge-arena-subj', badgeText);
+                safeSetText('subject-bar-title', state.lang === 'hi' ? 'विषय चुनें (Choose Subject)' : 'Choose Subject');
+
+                document.querySelectorAll('.global-subj-btn').forEach(btn => {
+                    const on = btn.dataset.globalSubj === curSubj;
+                    btn.className = on
+                        ? 'global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-cyan-300/60 bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 shadow-md'
+                        : 'global-subj-btn btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/10 text-slate-200 hover:border-cyan-400/50';
+                });
+                document.querySelectorAll('.mcq-subj-btn').forEach(b => {
+                    const on = b.dataset.subj === runtime.mcqSubject;
+                    b.className = `mcq-subj-btn px-3 py-1.5 rounded-full text-xs font-bold ${on ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-slate-200'}`;
+                });
+                document.querySelectorAll('.subj-pill').forEach(b => {
+                    const on = b.dataset.ssubj === runtime.subjFilter;
+                    b.className = `subj-pill px-3 py-1.5 rounded-full text-xs font-bold ${on ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'}`;
+                });
+
+                renderClassPills();
+                renderServerSyncTelemetry();
+            }
+
+            function setGlobalSubject(subj) {
+                state.subject = subj;
+                runtime.mcqSubject = subj;
+                runtime.subjFilter = subj;
+                runtime.subjIndex = 0;
+                saveState();
+                applyUI();
+                showToast(`📚 Subject set to ${subj}`);
+            }
+
+            // Starfield Canvas (dt + visibilitychange + DPR cap)
+            function initStarfield() {
+                const canvas = document.getElementById('brahmand-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                let width = 0, height = 0, dpr = 1;
+                const stars = [];
+                const puffs = [];
+                let shooter = null;
+                let shootCooldown = 2.2;
+
+                const resize = () => {
+                    dpr = Math.min(2, window.devicePixelRatio || 1);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    canvas.width = Math.floor(width * dpr);
+                    canvas.height = Math.floor(height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                };
+                resize();
+                window.addEventListener('resize', resize, { passive: true });
+
+                const colors = ['#ffffff', '#22d3ee', '#e879f9', '#fbbf24', '#34d399', '#c4b5fd'];
+                for (let i = 0; i < 150; i++) {
+                    stars.push({
+                        x: Math.random() * 2000,
+                        y: Math.random() * 2000,
+                        r: Math.random() * 1.8 + 0.5,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 1.8 + 0.7,
+                        color: colors[i % colors.length]
+                    });
+                }
+                const puffColors = ['rgba(139,92,246,0.09)', 'rgba(34,211,238,0.08)', 'rgba(232,121,249,0.08)', 'rgba(52,211,153,0.07)'];
+                for (let i = 0; i < 6; i++) {
+                    puffs.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        r: 160 + Math.random() * 180,
+                        color: puffColors[i % puffColors.length]
+                    });
+                }
+
+                let lastTs = performance.now();
+                let paused = false;
+                let rafId = 0;
+
+                document.addEventListener('visibilitychange', () => {
+                    paused = document.hidden;
+                    if (!paused) {
+                        lastTs = performance.now();
+                        rafId = requestAnimationFrame(frame);
+                    } else {
+                        cancelAnimationFrame(rafId);
+                    }
+                });
+
+                function frame(now) {
+                    const dt = Math.min(0.05, (now - lastTs) / 1000);
+                    lastTs = now;
+                    ctx.clearRect(0, 0, width, height);
+
+                    // Faint glowing nebula puffs
+                    for (let i = 0; i < puffs.length; i++) {
+                        const p = puffs[i];
+                        const px = p.x * width;
+                        const py = p.y * height;
+                        const g = ctx.createRadialGradient(px, py, 8, px, py, p.r);
+                        g.addColorStop(0, p.color);
+                        g.addColorStop(1, 'transparent');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Multi-colored twinkling stars
+                    for (let i = 0; i < stars.length; i++) {
+                        const s = stars[i];
+                        if (!reduced) s.phase += s.speed * dt;
+                        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(s.phase));
+                        ctx.globalAlpha = alpha;
+                        ctx.fillStyle = s.color;
+                        ctx.beginPath();
+                        ctx.arc(s.x % Math.max(1, width), s.y % Math.max(1, height), s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+
+                    // Colorful shooting stars
+                    if (!reduced) {
+                        shootCooldown -= dt;
+                        if (!shooter && shootCooldown <= 0) {
+                            shooter = {
+                                x: Math.random() * width * 0.7,
+                                y: Math.random() * height * 0.35,
+                                vx: 360 + Math.random() * 180,
+                                vy: 180 + Math.random() * 110,
+                                life: 1,
+                                color: colors[Math.floor(Math.random() * 4) + 1]
+                            };
+                            shootCooldown = 3.2 + Math.random() * 3.5;
+                        }
+                        if (shooter) {
+                            shooter.x += shooter.vx * dt;
+                            shooter.y += shooter.vy * dt;
+                            shooter.life -= dt * 1.15;
+                            const tail = ctx.createLinearGradient(shooter.x, shooter.y, shooter.x - 85, shooter.y - 45);
+                            tail.addColorStop(0, shooter.color);
+                            tail.addColorStop(1, 'transparent');
+                            ctx.strokeStyle = tail;
+                            ctx.lineWidth = 2.4;
+                            ctx.globalAlpha = Math.max(0, shooter.life);
+                            ctx.beginPath();
+                            ctx.moveTo(shooter.x, shooter.y);
+                            ctx.lineTo(shooter.x - 85, shooter.y - 45);
+                            ctx.stroke();
+                            ctx.globalAlpha = 1;
+                            if (shooter.life <= 0) shooter = null;
+                        }
+                    }
+
+                    if (!paused) rafId = requestAnimationFrame(frame);
+                }
+                rafId = requestAnimationFrame(frame);
+            }
+
+            // Delegated Event Wiring
+            function bindEvents() {
+                document.getElementById('brand-home-btn')?.addEventListener('click', () => openScreen('home'));
+                document.querySelectorAll('[data-back-home]').forEach(b => b.addEventListener('click', () => openScreen('home')));
+
+                document.getElementById('tile-mcq-50')?.addEventListener('click', () => start50Match(false));
+                document.getElementById('orbit-sun-mcq')?.addEventListener('click', () => start50Match(false));
+                document.getElementById('planet-mcq-live')?.addEventListener('click', () => { start50Match(false); syncLiveTrivia(); });
+                document.getElementById('btn-mcq-infinite')?.addEventListener('click', () => start50Match(true));
+                document.getElementById('btn-mcq-sync-trivia')?.addEventListener('click', syncLiveTrivia);
+                document.getElementById('btn-mcq-restart')?.addEventListener('click', () => start50Match(false));
+                document.getElementById('btn-mcq-next')?.addEventListener('click', nextMcqQuestion);
+                document.getElementById('btn-result-retry')?.addEventListener('click', () => start50Match(false));
+                document.getElementById('btn-result-trophy')?.addEventListener('click', () => openScreen('trophy'));
+
+                document.getElementById('mcq-options-grid')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.mcq-opt-btn');
+                    if (btn) handleMcqOption(Number(btn.dataset.idx));
+                });
+
+                document.getElementById('mcq-subject-pills')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.mcq-subj-btn');
+                    if (!btn) return;
+                    setGlobalSubject(btn.dataset.subj);
+                    start50Match(false);
+                });
+
+                document.getElementById('home-subject-pills')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.global-subj-btn');
+                    if (!btn) return;
+                    setGlobalSubject(btn.dataset.globalSubj);
+                });
+
+                // Subjective
+                document.getElementById('tile-subjective')?.addEventListener('click', () => openScreen('subjective'));
+                document.getElementById('planet-subjective')?.addEventListener('click', () => openScreen('subjective'));
+                document.getElementById('subj-filter-pills')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.subj-pill');
+                    if (!btn) return;
+                    setGlobalSubject(btn.dataset.ssubj);
+                    renderSubjective();
+                });
+                document.getElementById('btn-subj-prev')?.addEventListener('click', () => { runtime.subjIndex = Math.max(0, runtime.subjIndex - 1); renderSubjective(); });
+                document.getElementById('btn-subj-next')?.addEventListener('click', () => { runtime.subjIndex++; renderSubjective(); });
+                document.getElementById('btn-subj-reveal')?.addEventListener('click', () => {
+                    document.getElementById('subj-model-box')?.classList.remove('hidden');
+                });
+
+                // Online 1K Arena
+                document.getElementById('tile-online-1k')?.addEventListener('click', () => openScreen('online'));
+                document.getElementById('planet-online')?.addEventListener('click', () => openScreen('online'));
+                document.getElementById('btn-open-trophy-from-online')?.addEventListener('click', () => openScreen('trophy'));
+                document.getElementById('btn-sim-round')?.addEventListener('click', simulateArenaRound);
+                document.getElementById('room-code-input')?.addEventListener('input', (e) => {
+                    runtime.roomCode = (e.target.value || '4921').replace(/\D/g, '').slice(0, 4) || '4921';
+                    safeSetText('room-meta-text', `Room #${runtime.roomCode} • Seeded JAC/CBSE/BSEB/UP Roster`);
+                });
+                document.getElementById('btn-copy-room')?.addEventListener('click', () => {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = runtime.roomCode;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        showToast(`📋 Room #${runtime.roomCode} copied!`);
+                    } catch {
+                        showToast(`Room #${runtime.roomCode}`);
+                    }
+                });
+                document.getElementById('arena-search-input')?.addEventListener('input', (e) => {
+                    runtime.onlineSearch = e.target.value;
+                    runtime.onlinePage = 0;
+                    renderOnlineArena();
+                });
+                document.querySelectorAll('.arena-board-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        runtime.onlineBoardFilter = btn.dataset.boardfilter;
+                        runtime.onlinePage = 0;
+                        document.querySelectorAll('.arena-board-btn').forEach(b => {
+                            const on = b.dataset.boardfilter === runtime.onlineBoardFilter;
+                            b.className = `arena-board-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${on ? 'bg-cyan-400 text-slate-950' : 'bg-white/10 text-slate-200'}`;
+                        });
+                        renderOnlineArena();
+                    });
+                });
+                document.getElementById('btn-jump-my-rank')?.addEventListener('click', () => {
+                    runtime.onlinePage = Math.floor((getUserRank() - 1) / ARENA_PAGE_SIZE);
+                    renderOnlineArena();
+                });
+                document.getElementById('btn-arena-prev')?.addEventListener('click', () => { runtime.onlinePage = Math.max(0, runtime.onlinePage - 1); renderOnlineArena(); });
+                document.getElementById('btn-arena-next')?.addEventListener('click', () => { runtime.onlinePage++; renderOnlineArena(); });
+
+                // Trophy PNG
+                document.getElementById('tile-trophy')?.addEventListener('click', () => openScreen('trophy'));
+                document.getElementById('planet-trophy')?.addEventListener('click', () => openScreen('trophy'));
+                document.getElementById('btn-refresh-trophy')?.addEventListener('click', drawTrophyCanvas);
+                document.getElementById('btn-download-trophy')?.addEventListener('click', downloadTrophyPhoto);
+
+                // Arcade
+                document.getElementById('btn-open-arcade')?.addEventListener('click', () => openScreen('arcade'));
+                document.querySelectorAll('.arcade-tab').forEach(btn => {
+                    btn.addEventListener('click', () => startArcadeLevel(btn.dataset.game, 1));
+                });
+                document.getElementById('arcade-levels-grid')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-lvl]');
+                    if (btn && !btn.disabled) startArcadeLevel(runtime.activeGame, Number(btn.dataset.lvl));
+                });
+                document.getElementById('arcade-stage')?.addEventListener('click', (e) => {
+                    const balloon = e.target.closest('[data-balloon]');
+                    if (balloon) {
+                        const pair = WORD_PAIRS[(runtime.activeLevel - 1) % WORD_PAIRS.length];
+                        if (balloon.dataset.balloon === pair[0]) completeArcadeLevel('balloon', runtime.activeLevel, 3);
+                        else showToast('Try another balloon!');
+                        return;
+                    }
+                    const matchTile = e.target.closest('.match-tile');
+                    if (matchTile) {
+                        const id = Number(matchTile.dataset.matchId);
+                        const key = matchTile.dataset.matchKey;
+                        if (runtime.matchMatched.includes(id)) return;
+                        if (!runtime.matchSelected) {
+                            runtime.matchSelected = { id, key };
+                            matchTile.classList.add('border-cyan-400');
+                        } else if (runtime.matchSelected.key !== key && runtime.matchSelected.id === id) {
+                            runtime.matchMatched.push(id);
+                            runtime.matchSelected = null;
+                            document.querySelectorAll(`[data-match-id="${id}"]`).forEach(el => el.classList.add('bg-emerald-500/25', 'border-emerald-400'));
+                            if (runtime.matchMatched.length === 4) completeArcadeLevel('match', runtime.activeLevel, 3);
+                        } else {
+                            runtime.matchSelected = null;
+                            document.querySelectorAll('.match-tile').forEach(el => el.classList.remove('border-cyan-400'));
+                        }
+                        return;
+                    }
+                    const spellBtn = e.target.closest('[data-spell]');
+                    if (spellBtn) {
+                        const target = SPELL_ITEMS[(runtime.activeLevel - 1) % SPELL_ITEMS.length].word;
+                        if (spellBtn.dataset.spell === target) completeArcadeLevel('spell', runtime.activeLevel, 3);
+                        else showToast('Wrong spelling!');
+                        return;
+                    }
+                    const letterBtn = e.target.closest('[data-letter]');
+                    if (letterBtn) {
+                        const target = EMOJI_ITEMS[(runtime.activeLevel - 1) % EMOJI_ITEMS.length].word;
+                        runtime.emojiInput += letterBtn.dataset.letter;
+                        safeSetText('emoji-answer-slot', runtime.emojiInput);
+                        if (runtime.emojiInput === target) completeArcadeLevel('emoji', runtime.activeLevel, 3);
+                        else if (!target.startsWith(runtime.emojiInput)) { runtime.emojiInput = ''; safeSetText('emoji-answer-slot', '_'); showToast('Reset word'); }
+                    }
+                    if (e.target.closest('#btn-emoji-clear')) {
+                        runtime.emojiInput = '';
+                        safeSetText('emoji-answer-slot', '_');
+                    }
+                });
+
+                // Orbit Dock Compact Toggle
+                document.getElementById('btn-toggle-orbit')?.addEventListener('click', (e) => {
+                    runtime.orbitCompact = !runtime.orbitCompact;
+                    document.getElementById('orbit-stage-wrap')?.classList.toggle('hidden', runtime.orbitCompact);
+                    e.currentTarget.textContent = runtime.orbitCompact ? 'Expand' : 'Compact';
+                });
+
+                // Guruji Drawer & Tabs
+                document.getElementById('btn-guruji-fab')?.addEventListener('click', () => toggleGuruji());
+                document.getElementById('btn-header-guruji')?.addEventListener('click', () => toggleGuruji());
+                document.getElementById('btn-close-guruji')?.addEventListener('click', () => toggleGuruji(false));
+                document.getElementById('btn-guruji-send')?.addEventListener('click', sendGurujiMessage);
+                document.getElementById('guruji-input')?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') sendGurujiMessage();
+                });
+                document.querySelectorAll('.guruji-tab').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const tab = btn.dataset.gtab;
+                        document.querySelectorAll('.guruji-tab').forEach(b => {
+                            const active = b.dataset.gtab === tab;
+                            b.className = active
+                                ? 'guruji-tab py-2.5 bg-cyan-400/15 text-cyan-300 border-b-2 border-cyan-400'
+                                : 'guruji-tab py-2.5 text-slate-400';
+                        });
+                        document.querySelectorAll('.guruji-panel').forEach(panel => {
+                            panel.classList.toggle('hidden', panel.id !== `gtab-${tab}`);
+                        });
+                    });
+                });
+
+                // Bottom Dock Navigation
+                document.querySelectorAll('.dock-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const target = tab.dataset.dock;
+                        if (target === 'settings') {
+                            document.getElementById('modal-settings')?.classList.remove('hidden');
+                        } else if (target === 'mcq') {
+                            start50Match(false);
+                        } else {
+                            openScreen(target);
+                        }
+                    });
+                });
+                document.getElementById('btn-save-inline-key')?.addEventListener('click', () => {
+                    state.apiKey = (document.getElementById('guruji-inline-key')?.value || '').trim();
+                    saveState();
+                    applyUI();
+                    showToast(state.apiKey ? '🔑 Gemini API key saved' : 'Key cleared');
+                });
+                document.getElementById('btn-clear-inline-key')?.addEventListener('click', () => {
+                    state.apiKey = '';
+                    saveState();
+                    applyUI();
+                    showToast('API key cleared');
+                });
+
+                // Settings & Sync
+                const openSettings = () => document.getElementById('modal-settings')?.classList.remove('hidden');
+                const closeSettings = () => document.getElementById('modal-settings')?.classList.add('hidden');
+                document.getElementById('btn-open-settings')?.addEventListener('click', openSettings);
+                document.getElementById('planet-settings')?.addEventListener('click', openSettings);
+                document.getElementById('btn-close-settings')?.addEventListener('click', closeSettings);
+                document.getElementById('btn-done-settings')?.addEventListener('click', closeSettings);
+                document.getElementById('btn-server-sync')?.addEventListener('click', testServerLibrarySync);
+                document.getElementById('btn-settings-test-sync')?.addEventListener('click', testServerLibrarySync);
+                document.getElementById('tile-library-sync')?.addEventListener('click', () => { openSettings(); testServerLibrarySync(); });
+                document.getElementById('btn-settings-save-name')?.addEventListener('click', () => {
+                    const val = (document.getElementById('settings-name-input')?.value || '').trim();
+                    if (val) {
+                        state.name = val;
+                        saveState();
+                        applyUI();
+                        showToast(`👤 नाम अपडेट हुआ: ${val}`);
+                    }
+                });
+                document.getElementById('btn-toggle-sound')?.addEventListener('click', () => {
+                    state.soundOn = !state.soundOn;
+                    saveState();
+                    applyUI();
+                    showToast(state.soundOn ? '🔊 Sound ON' : '🔇 Sound OFF');
+                });
+                document.getElementById('btn-toggle-motion')?.addEventListener('click', () => {
+                    state.motionOn = !state.motionOn;
+                    saveState();
+                    applyUI();
+                    showToast(state.motionOn ? '✨ Motion ON' : '⚡ Reduced Motion ON');
+                });
+                document.getElementById('btn-settings-save-key')?.addEventListener('click', () => {
+                    state.apiKey = (document.getElementById('settings-apikey-input')?.value || '').trim();
+                    saveState();
+                    applyUI();
+                    showToast(state.apiKey ? '🔑 Gemini API Key saved!' : 'Key cleared');
+                });
+                document.getElementById('btn-settings-clear-key')?.addEventListener('click', () => {
+                    state.apiKey = '';
+                    saveState();
+                    applyUI();
+                    showToast('API key cleared');
+                });
+
+                // Name Modal
+                document.getElementById('btn-edit-name')?.addEventListener('click', () => {
+                    const inp = document.getElementById('name-modal-input');
+                    if (inp) inp.value = state.name;
+                    document.getElementById('modal-name')?.classList.remove('hidden');
+                });
+                document.getElementById('btn-cancel-name')?.addEventListener('click', () => document.getElementById('modal-name')?.classList.add('hidden'));
+                document.getElementById('btn-save-name')?.addEventListener('click', () => {
+                    const val = (document.getElementById('name-modal-input')?.value || '').trim();
+                    if (val) { state.name = val; saveState(); applyUI(); }
+                    document.getElementById('modal-name')?.classList.add('hidden');
+                });
+
+                document.getElementById('btn-lang-toggle')?.addEventListener('click', () => {
+                    state.lang = state.lang === 'hi' ? 'en' : 'hi';
+                    saveState();
+                    applyUI();
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    bindEvents();
+                    renderGurujiTabsContent();
+                    applyUI();
+                    initStarfield();
+                    ensureOnlineRoster();
+                    renderSubjective();
+                    renderArcadeGrid();
+                    drawTrophyCanvas();
+                } catch (err) {
+                    showToast('⚠️ Startup guard active');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
