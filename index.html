@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PadhLe (पढ़ले) — OP Brahmand Cosmic Launcher Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #000000;
+            --border-subtle: rgba(255, 255, 255, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Scroll-safe root document flow: never lock html/body with overflow:hidden or position:fixed */
+        html {
+            min-height: 100dvh;
+            overflow-x: clip;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+            background-color: var(--bg-void);
+        }
+
+        body {
+            min-height: 100dvh;
+            background-color: var(--bg-void);
+            color: #F8FAFC;
+            margin: 0;
+            padding: 0;
+            overflow-x: clip;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            text-rendering: optimizeSpeed;
+        }
+
+        /* Slim GPU route-transition bar */
+        #route-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 3px;
+            z-index: 10005;
+            pointer-events: none;
+            background: linear-gradient(90deg, #FF2A85, #00F5D4, #FFB703, #8B5CF6);
+            transform: translate3d(-100%, 0, 0);
+            opacity: 0;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        #route-loader.active {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        /* Full-screen AMOLED Brahmand & Confetti canvases: strictly non-interactive */
+        #galaxy-canvas, #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            pointer-events: none;
+            user-select: none;
+            transform: translate3d(0, 0, 0);
+        }
+        #galaxy-canvas { z-index: 0; }
+        #confetti-canvas { z-index: 10000; }
+
+        header, main {
+            position: relative;
+            z-index: 1;
+        }
+
+        .screen.view {
+            position: relative;
+            width: 100%;
+            min-height: auto;
+            overflow: visible;
+            animation: screenFadeUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes screenFadeUp {
+            from { opacity: 0; transform: translate3d(0, 8px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        .glass-card {
+            background: linear-gradient(155deg, rgba(16, 10, 36, 0.88), rgba(6, 10, 24, 0.94));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        .neon-tile {
+            background: linear-gradient(150deg, rgba(22, 14, 44, 0.9), rgba(8, 12, 26, 0.94));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 20px;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, opacity 0.18s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .neon-tile:hover:not(:disabled) { transform: translate3d(0, -3px, 0) scale3d(1.015, 1.015, 1); }
+        .neon-tile:active:not(:disabled) { transform: translate3d(0, 0, 0) scale3d(0.965, 0.965, 1); }
+
+        .glow-indigo { border-color: rgba(139, 92, 246, 0.78); box-shadow: 0 0 24px rgba(139, 92, 246, 0.28); }
+        .glow-cyan   { border-color: rgba(0, 245, 212, 0.78); box-shadow: 0 0 24px rgba(0, 245, 212, 0.25); }
+        .glow-emerald{ border-color: rgba(0, 230, 118, 0.78); box-shadow: 0 0 24px rgba(0, 230, 118, 0.25); }
+        .glow-amber  { border-color: rgba(255, 183, 3, 0.82); box-shadow: 0 0 24px rgba(255, 183, 3, 0.28); }
+        .glow-rose   { border-color: rgba(255, 42, 133, 0.82); box-shadow: 0 0 24px rgba(255, 42, 133, 0.3); }
+
+        .aurora-xp-bar {
+            background: linear-gradient(90deg, #FF2A85, #FF5400, #FFB703, #00E676, #00F5D4, #6366F1, #FF2A85);
+            background-size: 260% 100%;
+            animation: auroraShift 4s linear infinite;
+        }
+        @keyframes auroraShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 260% 50%; }
+        }
+
+        .btn-press {
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .btn-press:active:not(:disabled) { transform: translate3d(0, 0, 0) scale3d(0.96, 0.96, 1); }
+        .btn-press:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+
+        /* Solar-System Orbit Launcher */
+        .orbit-stage {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 410px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: pan-y;
+        }
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            pointer-events: none;
+        }
+        .orbit-ring-1 { width: 220px; height: 220px; border-color: rgba(0, 245, 212, 0.25); animation: slowSpin 38s linear infinite; }
+        .orbit-ring-2 { width: 326px; height: 326px; border-color: rgba(139, 92, 246, 0.22); animation: slowSpinReverse 56s linear infinite; }
+        .orbit-ring-3 { width: 410px; height: 410px; border-style: solid; border-color: rgba(255, 183, 3, 0.12); }
+
+        @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes slowSpinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+        .sun-core {
+            position: relative;
+            z-index: 8;
+            width: 126px;
+            height: 126px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #FFF7AE 0%, #FFB703 36%, #FF5400 74%, #9D174D 100%);
+            box-shadow: 0 0 38px rgba(255, 183, 3, 0.72), 0 0 84px rgba(255, 84, 0, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: sunPulse 3.4s ease-in-out infinite;
+        }
+        .sun-core:hover { transform: scale3d(1.07, 1.07, 1); }
+        .sun-core:active { transform: scale3d(0.95, 0.95, 1); }
+        @keyframes sunPulse {
+            0%, 100% { box-shadow: 0 0 34px rgba(255, 183, 3, 0.68), 0 0 74px rgba(255, 84, 0, 0.32); }
+            50% { box-shadow: 0 0 50px rgba(255, 183, 3, 0.92), 0 0 105px rgba(255, 42, 133, 0.42); }
+        }
+
+        .planet-node {
+            position: absolute;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .planet-node:hover { transform: translate3d(-50%, -50%, 0) scale3d(1.12, 1.12, 1); z-index: 10; }
+        .planet-node:active { transform: translate3d(-50%, -50%, 0) scale3d(0.94, 0.94, 1); }
+
+        .planet-sphere {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            animation: planetBob 4.2s ease-in-out infinite;
+        }
+        @keyframes planetBob {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -4px, 0); }
+        }
+
+        .planet-earth { background: radial-gradient(circle at 30% 30%, #7DD3FC, #0284C7 55%, #064E3B 100%); box-shadow: 0 0 22px rgba(56, 189, 248, 0.55); }
+        .planet-saturn { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706 60%, #78350F 100%); box-shadow: 0 0 22px rgba(251, 191, 36, 0.52); }
+        .planet-saturn::after {
+            content: '';
+            position: absolute;
+            width: 84px;
+            height: 20px;
+            border: 2.5px solid rgba(253, 230, 138, 0.72);
+            border-radius: 50%;
+            transform: rotate(-18deg);
+            pointer-events: none;
+        }
+        .planet-mars { background: radial-gradient(circle at 30% 30%, #FDA4AF, #E11D48 60%, #4C0519 100%); box-shadow: 0 0 22px rgba(244, 63, 94, 0.55); }
+        .planet-jupiter { background: radial-gradient(circle at 30% 30%, #E9D5FF, #7C3AED 60%, #2E1065 100%); box-shadow: 0 0 22px rgba(167, 139, 250, 0.58); }
+        .planet-moon { background: radial-gradient(circle at 30% 30%, #FFFFFF, #99F6E4 55%, #0F766E 100%); box-shadow: 0 0 22px rgba(0, 245, 212, 0.55); }
+
+        .planet-label {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            white-space: nowrap;
+        }
+
+        .pos-earth   { top: 22%; left: 19%; transform: translate3d(-50%, -50%, 0); }
+        .pos-saturn  { top: 22%; left: 81%; transform: translate3d(-50%, -50%, 0); }
+        .pos-mars    { top: 80%; left: 20%; transform: translate3d(-50%, -50%, 0); }
+        .pos-jupiter { top: 80%; left: 80%; transform: translate3d(-50%, -50%, 0); }
+        .pos-moon    { top: 12%; left: 50%; transform: translate3d(-50%, -50%, 0); }
+
+        .nebula-portal {
+            background: radial-gradient(circle at 20% 50%, rgba(255, 42, 133, 0.28), transparent 55%),
+                        radial-gradient(circle at 80% 50%, rgba(0, 245, 212, 0.26), transparent 55%),
+                        linear-gradient(135deg, rgba(18, 10, 42, 0.94), rgba(6, 12, 28, 0.96));
+            border: 1px solid rgba(0, 245, 212, 0.48);
+            box-shadow: 0 0 34px rgba(139, 92, 246, 0.28), inset 0 0 24px rgba(0, 245, 212, 0.12);
+        }
+
+        .notebook-lines {
+            background-color: #090D1A;
+            background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(148, 163, 184, 0.16) 32px);
+            line-height: 32px;
+        }
+
+        .scroll-pane {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+        }
+
+        /* Floating Guruji Drawer */
+        #guruji-drawer {
+            z-index: 9999;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            overscroll-behavior: contain;
+            animation: screenFadeUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #guruji-drawer.hidden { display: none !important; }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -4px, 0); }
+        }
+        .animate-float-glow { animation: floatGlow 3.2s ease-in-out infinite; }
+
+        @keyframes balloonFloat {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+            50% { transform: translate3d(0, -9px, 0) rotate(1.5deg); }
+        }
+        .balloon-orb {
+            border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+            animation: balloonFloat var(--bspeed, 2.8s) ease-in-out infinite;
+            position: relative;
+        }
+        .balloon-orb::after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            width: 1px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.35);
+            transform: translate3d(-50%, 0, 0);
+        }
+        @keyframes popAway {
+            0% { transform: scale3d(1, 1, 1); opacity: 1; }
+            50% { transform: scale3d(1.25, 1.25, 1); opacity: 0.7; }
+            100% { transform: scale3d(0, 0, 1); opacity: 0; }
+        }
+        .animate-pop { animation: popAway 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-dvh flex flex-col">
+    <div id="route-loader" aria-hidden="true"></div>
+    <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- TOP COSMIC HEADER -->
+    <header class="sticky top-0 z-30 bg-black/80 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left btn-press">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-indigo-500 to-cyan-400 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-500/30">
+                    प
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="brand-title" class="font-extrabold text-base sm:text-lg tracking-tight text-white">PadhLe</span>
+                        <span id="board-class-badge" class="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">
+                            JAC • Class 9
+                        </span>
+                    </div>
+                    <p id="brand-subtitle" class="text-[11px] text-slate-300 font-medium hidden sm:block">ब्रह्मांड कॉस्मिक लॉन्चर • बोर्ड परीक्षा तैयारी</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-lang-toggle" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-extrabold text-amber-300">
+                    हिंदी / EN
+                </button>
+                <button id="btn-open-apikey" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-violet-500/15 border border-violet-400/40 text-xs font-bold text-violet-200">
+                    🔑 API
+                </button>
+                <button id="btn-open-settings" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs font-bold text-cyan-200">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT (natural flow, never locked to 100vh/overflow:hidden) -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-32 space-y-5">
+
+        <!-- HOME: BRAHMAND SOLAR-SYSTEM LAUNCHER -->
+        <section id="screen-home" class="screen view space-y-5">
+            <!-- Player Cosmic HUD -->
+            <div class="glass-card glow-indigo p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-pink-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg">
+                            🚀
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 id="player-name-display" class="font-extrabold text-lg sm:text-xl text-white">Student</h1>
+                                <button id="btn-edit-name" type="button" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-cyan-300 font-bold btn-press">
+                                    ✏️ नाम
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 mt-0.5">
+                                <span id="player-level-badge" class="font-extrabold text-amber-300">Lv. 1</span>
+                                <span>•</span>
+                                <span id="hud-streak">🔥 1 दिन</span>
+                                <span>•</span>
+                                <span id="hud-best">🏆 0/50</span>
+                                <span>•</span>
+                                <span id="hud-medals">🥇0 🥈0 🥉0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div id="hud-xp" class="text-sm font-black text-cyan-300">0 XP</div>
+                        <div class="text-[10px] text-slate-400" id="hud-arcade-stars">⭐ 0/120 Arcade</div>
+                    </div>
+                </div>
+                <div class="mt-3 w-full h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/10">
+                    <div id="hud-xp-bar" class="h-full aurora-xp-bar rounded-full transition-all duration-300" style="width: 6%"></div>
+                </div>
+            </div>
+
+            <!-- Class Quick Pills -->
+            <div id="class-pills-row" class="flex items-center gap-2 hide-scrollbar py-1"></div>
+
+            <!-- Solar-System Orbit Launcher -->
+            <div class="glass-card glow-cyan p-3 sm:p-5 relative overflow-x-clip">
+                <div class="flex items-center justify-between mb-1 px-1">
+                    <span class="text-xs font-extrabold text-cyan-300 tracking-wide" id="orbit-heading">🌌 ब्रह्मांड ऑर्बिट लॉन्चर</span>
+                    <span class="text-[11px] text-slate-400" id="orbit-hint">सूर्य या ग्रह पर टैप करें</span>
+                </div>
+
+                <div class="orbit-stage">
+                    <div class="orbit-ring orbit-ring-1"></div>
+                    <div class="orbit-ring orbit-ring-2"></div>
+                    <div class="orbit-ring orbit-ring-3"></div>
+
+                    <!-- Central Sun: 50-MCQ Match -->
+                    <button id="orbit-sun-mcq" type="button" class="sun-core">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-950/90" id="sun-label-top">50 MCQ</span>
+                        <span class="text-lg font-black text-slate-950 leading-tight" id="sun-label-main">परीक्षा</span>
+                        <span class="text-[10px] font-extrabold text-amber-950/85 mt-0.5" id="sun-board-tag">JAC • C9</span>
+                    </button>
+
+                    <!-- Orbiting Planets -->
+                    <button id="planet-mcq-live" type="button" class="planet-node pos-earth">
+                        <div class="planet-sphere planet-earth">🌍</div>
+                        <span class="planet-label text-sky-200" id="label-earth">लाइव MCQ</span>
+                    </button>
+
+                    <button id="planet-subjective" type="button" class="planet-node pos-saturn">
+                        <div class="planet-sphere planet-saturn">🪐</div>
+                        <span class="planet-label text-amber-200" id="label-saturn">सब्जेक्टिव</span>
+                    </button>
+
+                    <button id="planet-online" type="button" class="planet-node pos-mars">
+                        <div class="planet-sphere planet-mars">🔴</div>
+                        <span class="planet-label text-rose-200" id="label-mars">ऑनलाइन रूम</span>
+                    </button>
+
+                    <button id="planet-trophy" type="button" class="planet-node pos-jupiter">
+                        <div class="planet-sphere planet-jupiter">🏆</div>
+                        <span class="planet-label text-violet-200" id="label-jupiter">शायरी ट्रॉफी</span>
+                    </button>
+
+                    <button id="planet-settings" type="button" class="planet-node pos-moon">
+                        <div class="planet-sphere planet-moon text-slate-900">⚙️</div>
+                        <span class="planet-label text-teal-200" id="label-moon">सेटिंग्स</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Nebula Portal: 40-Level Study Games Arcade -->
+            <button id="btn-open-arcade" type="button" class="w-full nebula-portal rounded-3xl p-4 sm:p-5 text-left btn-press flex items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40">
+                        <span>🎮 40 LEVELS ARCADE</span>
+                        <span>•</span>
+                        <span>NEBULA PORTAL</span>
+                    </div>
+                    <h2 id="portal-title" class="font-extrabold text-lg sm:text-xl text-white">बोर हो रहे हो? खेलते-खेलते इंग्लिश सीखो!</h2>
+                    <p id="portal-sub" class="text-xs sm:text-sm text-slate-300">Balloon Pop, Fast Word Match, Spelling Battle & Emoji Guess Sprint (10 Levels Each)</p>
+                </div>
+                <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-400 to-fuchsia-500 flex items-center justify-center text-2xl shadow-lg">
+                    🕹️
+                </div>
+            </button>
+        </section>
+
+        <!-- MCQ 50-QUESTION ARENA -->
+        <section id="screen-mcq" class="screen view hidden space-y-4">
+            <div class="glass-card glow-cyan p-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="mcq-back-home" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">← होम</button>
+                    <span id="mcq-counter" class="text-sm font-black text-cyan-300">Q 1 / 50</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="mcq-subject-filter" aria-label="Subject Filter" class="bg-black/80 border border-cyan-400/40 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-cyan-200">
+                        <option value="ALL">All Subjects</option>
+                        <option value="SCI">Science</option>
+                        <option value="MATH">Maths</option>
+                        <option value="SST">SST</option>
+                        <option value="LANG">Hindi/Eng</option>
+                    </select>
+                    <span id="mcq-score-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Score: 0</span>
+                    <button id="btn-live-sync" type="button" class="btn-press text-xs font-extrabold px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40">🔄 Live Sync</button>
+                </div>
+            </div>
+
+            <div class="glass-card glow-indigo p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 font-bold">
+                    <span id="mcq-source-tag">NCERT + ∞ Engine</span>
+                    <span id="mcq-subject-tag">Science / Maths</span>
+                </div>
+                <h2 id="mcq-question-text" class="text-lg sm:text-xl font-extrabold text-white leading-relaxed"></h2>
+                <div id="mcq-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <div id="mcq-sticky-note" class="hidden rounded-2xl bg-amber-400/15 border border-amber-300/50 p-4 text-amber-100 text-sm space-y-1">
+                    <div class="font-black text-amber-300 text-xs uppercase">📌 Sticky Concept Note</div>
+                    <p id="mcq-explanation-text" class="leading-relaxed"></p>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button id="btn-mcq-next" type="button" disabled class="btn-press px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-950 font-black text-sm">
+                        अगला प्रश्न →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUBJECTIVE PRACTICE -->
+        <section id="screen-subjective" class="screen view hidden space-y-4">
+            <div class="glass-card glow-amber p-4 flex flex-wrap items-center justify-between gap-2">
+                <button id="subj-back-home" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">← होम</button>
+                <span class="text-sm font-black text-amber-300">🪐 NCERT Subjective Practice</span>
+                <div class="flex items-center gap-2">
+                    <select id="subj-subject-filter" aria-label="Subjective Subject Filter" class="bg-black/80 border border-amber-300/40 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-amber-200">
+                        <option value="ALL">All</option>
+                        <option value="SCI">Science</option>
+                        <option value="MATH">Maths</option>
+                        <option value="SST">SST</option>
+                    </select>
+                    <button id="btn-subj-next" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/40 text-xs font-extrabold text-amber-200">Next Q →</button>
+                </div>
+            </div>
+            <div class="glass-card p-5 space-y-4">
+                <div id="subj-q-meta" class="text-xs font-bold text-cyan-300">3 Marks • Board Important</div>
+                <h2 id="subj-q-text" class="text-lg font-extrabold text-white"></h2>
+                <textarea id="subj-answer-box" rows="6" placeholder="यहाँ अपना उत्तर लिखें..." class="w-full notebook-lines rounded-2xl p-4 text-sm text-slate-100 border border-white/15 focus:outline-none focus:border-cyan-400 scroll-pane"></textarea>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btn-toggle-model" type="button" class="btn-press px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-extrabold">
+                        📖 Model Answer देखें
+                    </button>
+                </div>
+                <div id="subj-model-box" class="hidden rounded-2xl bg-emerald-950/60 border border-emerald-400/40 p-4 text-sm text-emerald-100 leading-relaxed"></div>
+            </div>
+        </section>
+
+        <!-- ONLINE ROOM MATCH & SHAYARI TROPHY -->
+        <section id="screen-online" class="screen view hidden space-y-4">
+            <div class="glass-card glow-rose p-4 flex items-center justify-between">
+                <button id="online-back-home" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">← होम</button>
+                <span class="text-sm font-black text-rose-300">🔴 4-Digit Online Room Arena</span>
+                <span id="online-room-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-white/10 text-amber-300">Room: ----</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="glass-card p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-extrabold text-base text-white">Host / Join Live Exam Room</h3>
+                        <button id="btn-copy-invite" type="button" class="btn-press px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-[11px] font-bold text-cyan-300">📋 Invite</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="room-code-input" type="text" maxlength="4" placeholder="4-Digit Code" class="flex-1 bg-black/70 border border-white/20 rounded-xl px-3 py-2.5 text-sm font-bold text-white tracking-widest">
+                        <button id="btn-create-room" type="button" class="btn-press px-4 py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Create</button>
+                        <button id="btn-join-room" type="button" class="btn-press px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Join</button>
+                    </div>
+                    <div id="online-roster" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+                    <div id="online-q-card" class="hidden bg-black/60 border border-white/15 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between text-xs font-bold text-amber-300">
+                            <span id="online-q-num">Q 1 / 10</span>
+                            <span id="online-my-score">You: 0</span>
+                        </div>
+                        <p id="online-q-text" class="font-bold text-sm text-white"></p>
+                        <div id="online-q-opts" class="grid grid-cols-1 gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-extrabold text-base text-amber-300">🏆 1,000-Player Live Arena & Trophy</h3>
+                        <span id="online-live-count" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">🟢 1,000 Online</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <input id="arena-search-input" type="text" placeholder="Search player / city..." class="flex-1 min-w-[140px] bg-black/70 border border-white/15 rounded-xl px-2.5 py-1.5 text-white">
+                        <select id="arena-board-filter" aria-label="Arena Board Filter" class="bg-black/80 border border-cyan-400/40 rounded-xl px-2 py-1.5 font-extrabold text-cyan-200">
+                            <option value="ALL">All Boards</option>
+                            <option value="JAC">JAC</option>
+                            <option value="CBSE">CBSE</option>
+                            <option value="BSEB">BSEB</option>
+                            <option value="UP">UP</option>
+                        </select>
+                        <button id="btn-jump-my-rank" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/40 font-extrabold text-amber-200">🎯 My Rank</button>
+                    </div>
+                    <div id="arena-stats-bar" class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 px-1">
+                        <span id="arena-my-rank-summary">Rank: #501 / 1,000</span>
+                        <span id="arena-avg-summary">Avg: 0 pts • Delta Bucket Ready</span>
+                    </div>
+                    <div id="online-leaderboard" class="scroll-pane max-h-64 space-y-1.5 text-xs pr-1"></div>
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <button id="btn-arena-prev" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-bold">← Prev</button>
+                        <span id="arena-page-label" class="text-slate-300 font-bold">Page 1 / 40</span>
+                        <button id="btn-arena-next" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-bold">Next →</button>
+                    </div>
+                    <canvas id="trophy-canvas" width="720" height="440" class="w-full rounded-2xl border border-amber-400/40 bg-black"></canvas>
+                    <button id="btn-download-trophy" type="button" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-black text-sm">
+                        📥 Download Shayari Trophy PNG
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 40-LEVEL STUDY GAMES ARCADE -->
+        <section id="screen-games" class="screen view hidden space-y-4">
+            <div class="glass-card glow-emerald p-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="games-back-home" type="button" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold">← होम</button>
+                    <h2 class="font-black text-base sm:text-lg text-emerald-300">🎮 40-Level Study Games Arcade</h2>
+                </div>
+                <span id="arcade-total-stars" class="text-xs font-black text-amber-300">⭐ 0 / 120</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button type="button" data-game="balloon" class="game-tab-btn neon-tile glow-rose p-3 text-center">
+                    <div class="text-2xl">🎈</div>
+                    <div class="text-xs font-black text-white mt-1">Balloon Pop</div>
+                    <div class="text-[10px] text-rose-300">10 Levels</div>
+                </button>
+                <button type="button" data-game="match" class="game-tab-btn neon-tile glow-cyan p-3 text-center">
+                    <div class="text-2xl">⚡</div>
+                    <div class="text-xs font-black text-white mt-1">Word Match</div>
+                    <div class="text-[10px] text-cyan-300">10 Levels</div>
+                </button>
+                <button type="button" data-game="spell" class="game-tab-btn neon-tile glow-indigo p-3 text-center">
+                    <div class="text-2xl">⚔️</div>
+                    <div class="text-xs font-black text-white mt-1">Spelling Battle</div>
+                    <div class="text-[10px] text-violet-300">10 Levels</div>
+                </button>
+                <button type="button" data-game="emoji" class="game-tab-btn neon-tile glow-amber p-3 text-center">
+                    <div class="text-2xl">🧩</div>
+                    <div class="text-xs font-black text-white mt-1">Emoji Sprint</div>
+                    <div class="text-[10px] text-amber-300">10 Levels</div>
+                </button>
+            </div>
+
+            <div id="game-level-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+
+            <div id="game-stage" class="glass-card glow-cyan p-4 sm:p-6 min-h-[300px] space-y-4"></div>
+        </section>
+
+        <!-- RESULT & PODIUM SCREEN -->
+        <section id="screen-result" class="screen view hidden space-y-4">
+            <div class="glass-card glow-amber p-6 text-center space-y-4">
+                <div id="result-medal-icon" class="text-6xl">🥇</div>
+                <h2 id="result-title" class="text-2xl font-black text-white">शानदार प्रदर्शन!</h2>
+                <p id="result-score-line" class="text-base font-bold text-cyan-300">Score: 0 / 50</p>
+                <p id="result-shayari" class="text-sm italic text-amber-200 max-w-md mx-auto"></p>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="btn-result-trophy" type="button" class="btn-press px-5 py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm">🏆 Trophy PNG</button>
+                    <button id="btn-result-retry" type="button" class="btn-press px-5 py-3 rounded-2xl bg-indigo-500 text-white font-black text-sm">↻ फिर से खेलें</button>
+                    <button id="btn-result-home" type="button" class="btn-press px-5 py-3 rounded-2xl bg-white/15 text-white font-black text-sm">🏠 होम</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FLOATING GURUJI BUTTON -->
+    <button id="guruji-fab" type="button" class="fixed bottom-5 right-4 z-[9990] w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 via-orange-400 to-fuchsia-600 text-3xl flex items-center justify-center shadow-2xl border-2 border-white/50 animate-float-glow btn-press" aria-label="Open Guruji AI">
+        🦉
+    </button>
+
+    <!-- GURUJI 4-TAB DRAWER -->
+    <aside id="guruji-drawer" class="hidden fixed bottom-24 right-3 sm:right-6 w-[calc(100vw-24px)] max-w-md h-[72vh] max-h-[580px] glass-card glow-amber border border-amber-300/40" role="dialog" aria-label="Guruji AI Assistant">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-black/50">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🦉</span>
+                <div>
+                    <div class="font-black text-sm text-amber-300">गुरुजी AI (Gemini)</div>
+                    <div id="guruji-status-badge" class="text-[10px] text-emerald-300 font-bold">● Ready (Offline Library + Gemini)</div>
+                </div>
+            </div>
+            <button id="btn-close-guruji" type="button" class="btn-press w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/30 text-sm font-black">✕</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1 p-2 bg-black/40 border-b border-white/10 text-[11px] font-extrabold">
+            <button type="button" data-gtab="chat" class="gtab-btn py-2 rounded-xl bg-amber-400 text-slate-950">🤖 AI चैट</button>
+            <button type="button" data-gtab="hints" class="gtab-btn py-2 rounded-xl bg-white/5 text-slate-200">💡 हिंट</button>
+            <button type="button" data-gtab="formulas" class="gtab-btn py-2 rounded-xl bg-white/5 text-slate-200">📐 सूत्र</button>
+            <button type="button" data-gtab="notes" class="gtab-btn py-2 rounded-xl bg-white/5 text-slate-200">📝 नोट्स</button>
+        </div>
+
+        <!-- Tab 1: AI Chat -->
+        <div id="gpanel-chat" class="flex-1 flex flex-col min-h-0 p-3 gap-2">
+            <div class="flex items-center gap-1.5">
+                <input id="guruji-inline-key" type="password" placeholder="Gemini API Key (optional)" class="flex-1 bg-black/70 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-white">
+                <button id="btn-save-inline-key" type="button" class="btn-press px-2.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-[11px]">Save</button>
+                <button id="btn-clear-inline-key" type="button" class="btn-press px-2 py-1.5 rounded-xl bg-white/10 text-slate-200 font-bold text-[11px]">Clear</button>
+            </div>
+            <div id="guruji-chat-log" class="flex-1 scroll-pane space-y-2 pr-1 text-xs">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-3 text-slate-200 leading-relaxed">
+                    नमस्ते! मैं <b>गुरुजी</b> हूँ। बोर्ड, साइंस, मैथ्स या इंग्लिश का कोई भी सवाल पूछें — API Key हो तो Gemini से, वरना तुरंत Offline Library से जवाब मिलेगा!
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <input id="guruji-chat-input" type="text" placeholder="अपना सवाल लिखें..." class="flex-1 bg-black/80 border border-white/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                <button id="btn-guruji-send" type="button" class="btn-press px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs">भेजें</button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Hints -->
+        <div id="gpanel-hints" class="hidden flex-1 scroll-pane p-3.5 space-y-2.5 text-xs"></div>
+
+        <!-- Tab 3: Formulas -->
+        <div id="gpanel-formulas" class="hidden flex-1 scroll-pane p-3.5 space-y-2.5 text-xs"></div>
+
+        <!-- Tab 4: Notes -->
+        <div id="gpanel-notes" class="hidden flex-1 scroll-pane p-3.5 space-y-2.5 text-xs"></div>
+    </aside>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[10001] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 scroll-pane" role="dialog" aria-modal="true">
+        <div class="glass-card glow-cyan w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-lg text-cyan-300">⚙️ Settings</h3>
+                <button id="btn-close-settings" type="button" class="btn-press w-8 h-8 rounded-xl bg-white/10 font-black">✕</button>
+            </div>
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300">Board</div>
+                <div id="modal-board-pills" class="grid grid-cols-4 gap-2"></div>
+            </div>
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300">Class</div>
+                <div id="modal-class-pills" class="grid grid-cols-5 gap-2"></div>
+            </div>
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300">Language</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-lang="hi" class="lang-pick-btn btn-press py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">हिंदी</button>
+                    <button type="button" data-lang="en" class="lang-pick-btn btn-press py-2.5 rounded-xl bg-white/10 text-white font-black text-xs">English</button>
+                </div>
+            </div>
+            <div class="flex justify-between pt-2">
+                <button id="btn-reset-progress" type="button" class="btn-press px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold">Reset Data</button>
+                <button id="btn-done-settings" type="button" class="btn-press px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API KEY MODAL -->
+    <div id="apikey-modal" class="hidden fixed inset-0 z-[10002] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 scroll-pane" role="dialog" aria-modal="true">
+        <div class="glass-card glow-indigo w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-violet-300">🔑 Gemini API Key</h3>
+                <button id="btn-close-apikey" type="button" class="btn-press w-8 h-8 rounded-xl bg-white/10 font-black">✕</button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                अपनी Gemini API Key सेव करें। बिना key के भी गुरुजी का Offline Library Brain तुरंत जवाब देता है।
+            </p>
+            <input id="apikey-modal-input" type="password" placeholder="AIza..." class="w-full bg-black/80 border border-white/20 rounded-xl px-3 py-2.5 text-sm text-white">
+            <div class="flex justify-end gap-2">
+                <button id="btn-clear-modal-key" type="button" class="btn-press px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Clear</button>
+                <button id="btn-save-modal-key" type="button" class="btn-press px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-black text-xs">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAME MODAL -->
+    <div id="name-modal" class="hidden fixed inset-0 z-[10003] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 scroll-pane" role="dialog" aria-modal="true">
+        <div class="glass-card glow-amber w-full max-w-sm p-5 space-y-4">
+            <h3 class="font-black text-base text-amber-300">✏️ Student Name</h3>
+            <input id="name-modal-input" type="text" maxlength="24" class="w-full bg-black/80 border border-white/20 rounded-xl px-3 py-2.5 text-sm text-white">
+            <div class="flex justify-end gap-2">
+                <button id="btn-cancel-name" type="button" class="btn-press px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
+                <button id="btn-save-name" type="button" class="btn-press px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NON-BLOCKING TOAST -->
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[10006] px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400/60 text-cyan-200 text-xs font-extrabold shadow-2xl pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'padhle_brahmand_v1';
+        const BOARDS = ['JAC', 'CBSE', 'BSEB', 'UP'];
+        const CLASSES = [8, 9, 10, 11, 12];
+
+        // Scroll lock guard & safe unlockScroll() helper
+        const NCERT_BANK = {
+            8: [
+                { sub: 'SCI', ch: 'Crop Production', qHi: 'खरीफ फसल का सही उदाहरण कौन-सा है?', qEn: 'Which is a Kharif crop?', opts: ['गेहूँ (Wheat)', 'धान (Paddy)', 'चना (Gram)', 'सरसों (Mustard)'], ans: 1, exp: 'धान/मक्का खरीफ फसलें हैं जो वर्षा ऋतु में बोई जाती हैं।' },
+                { sub: 'SCI', ch: 'Force & Pressure', qHi: 'दाब (Pressure) का SI मात्रक क्या है?', qEn: 'SI unit of pressure is:', opts: ['न्यूटन (N)', 'पास्कल (Pa)', 'जूल (J)', 'वाट (W)'], ans: 1, exp: 'दाब = बल / क्षेत्रफल, जिसका SI मात्रक पास्कल (Pa) है।' },
+                { sub: 'MATH', ch: 'Linear Equations', qHi: 'यदि 2x + 6 = 14 हो, तो x का मान क्या होगा?', qEn: 'If 2x + 6 = 14, then x is:', opts: ['2', '4', '6', '8'], ans: 1, exp: '2x = 8 ⇒ x = 4।' },
+                { sub: 'SST', ch: 'Resources', qHi: 'नवीकरणीय संसाधन का उदाहरण है:', qEn: 'Example of a renewable resource:', opts: ['कोयला', 'सौर ऊर्जा', 'पेट्रोलियम', 'प्राकृतिक गैस'], ans: 1, exp: 'सौर ऊर्जा शीघ्र नवीकृत हो जाती है।' },
+                { sub: 'LANG', ch: 'Grammar', qHi: '“Honest” का सही विलोम (Antonym) है:', qEn: 'Antonym of "Honest" is:', opts: ['Brave', 'Dishonest', 'Kind', 'Smart'], ans: 1, exp: 'Honest का विलोम Dishonest होता है।' }
+            ],
+            9: [
+                { sub: 'SCI', ch: 'Atoms & Molecules', qHi: '1 मोल जल (H₂O) में लगभग कितने अणु होते हैं?', qEn: 'How many molecules are in 1 mole of H₂O?', opts: ['3.01 × 10²³', '6.022 × 10²³', '9.1 × 10³¹', '1.6 × 10⁻¹⁹'], ans: 1, exp: 'आवोगाद्रो संख्या Nₐ = 6.022 × 10²³ अणु/मोल।' },
+                { sub: 'SCI', ch: 'Motion', qHi: 'वेग-समय ग्राफ का ढाल (Slope) क्या दर्शाता है?', qEn: 'Slope of a velocity-time graph represents:', opts: ['विस्थापन', 'त्वरण (Acceleration)', 'संवेग', 'दूरी'], ans: 1, exp: 'a = Δv / Δt, जो v-t ग्राफ का ढाल है।' },
+                { sub: 'SCI', ch: 'Cell', qHi: 'कोशिका का “पावरहाउस” किसे कहा जाता है?', qEn: 'Which organelle is the powerhouse of the cell?', opts: ['राइबोसोम', 'माइटोकॉन्ड्रिया', 'गॉल्जीकाय', 'रिक्तिका'], ans: 1, exp: 'माइटोकॉन्ड्रिया ATP के रूप में ऊर्जा बनाता है।' },
+                { sub: 'MATH', ch: 'Polynomials', qHi: 'बहुपद p(x) = x² - 5x + 6 के शून्यक हैं:', qEn: 'Zeros of p(x) = x² - 5x + 6 are:', opts: ['1, 6', '2, 3', '-2, -3', '5, 6'], ans: 1, exp: '(x - 2)(x - 3) = 0 ⇒ x = 2, 3।' },
+                { sub: 'SST', ch: 'French Revolution', qHi: 'बास्तील के किले का पतन कब हुआ था?', qEn: 'When did the Bastille fall?', opts: ['1776', '1789', '1815', '1848'], ans: 1, exp: '14 जुलाई 1789 को फ्रांसीसी क्रांति की शुरुआत हुई।' },
+                { sub: 'LANG', ch: 'Beehive', qHi: '“The Road Not Taken” कविता के कवि कौन हैं?', qEn: 'Who wrote "The Road Not Taken"?', opts: ['W.B. Yeats', 'Robert Frost', 'William Blake', 'John Keats'], ans: 1, exp: 'Robert Frost की प्रसिद्ध कविता है।' }
+            ],
+            10: [
+                { sub: 'SCI', ch: 'Chemical Reactions', qHi: 'श्वसन किस प्रकार की रासायनिक अभिक्रिया है?', qEn: 'Respiration is what type of reaction?', opts: ['ऊष्माशोषी', 'ऊष्माक्षेपी (Exothermic)', 'अपघटन', 'अवक्षेपण'], ans: 1, exp: 'ग्लूकोज के ऑक्सीकरण से ऊर्जा मुक्त होती है।' },
+                { sub: 'SCI', ch: 'Light', qHi: 'अवतल दर्पण की फोकस दूरी होती है:', qEn: 'Focal length of a concave mirror is:', opts: ['धनात्मक', 'ऋणात्मक (Negative)', 'शून्य', 'अनंत'], ans: 1, exp: 'नई कार्तीय चिह्न परिपाटी से f ऋणात्मक होती है।' },
+                { sub: 'MATH', ch: 'Quadratic Eq.', qHi: 'ax² + bx + c = 0 का विविक्तकर (D) है:', qEn: 'Discriminant of ax² + bx + c = 0 is:', opts: ['b² + 4ac', 'b² - 4ac', '4ac - b²', 'b - 4ac'], ans: 1, exp: 'D = b² - 4ac मूलों की प्रकृति बताता है।' },
+                { sub: 'SST', ch: 'Nationalism', qHi: 'असहयोग आंदोलन कब शुरू हुआ था?', qEn: 'Non-Cooperation Movement started in:', opts: ['1919', '1920', '1930', '1942'], ans: 1, exp: 'गाँधीजी के नेतृत्व में 1920 में शुरू हुआ।' },
+                { sub: 'LANG', ch: 'First Flight', qHi: '“A Letter to God” में Lencho ने किसे पत्र लिखा?', qEn: 'In "A Letter to God", Lencho wrote to:', opts: ['Postmaster', 'God', 'Mayor', 'Teacher'], ans: 1, exp: 'फ़सल नष्ट होने पर Lencho ने ईश्वर को पत्र लिखा।' }
+            ],
+            11: [
+                { sub: 'SCI', ch: 'Mole Concept', qHi: 'STP पर 1 मोल किसी गैस का आयतन होता है:', qEn: 'Volume of 1 mole gas at STP is:', opts: ['11.2 L', '22.4 L', '44.8 L', '2.24 L'], ans: 1, exp: 'आदर्श गैस नियम से STP पर मोलर आयतन 22.4 L है।' },
+                { sub: 'SCI', ch: 'Kinematics', qHi: 'प्रक्षेप्य गति में क्षैतिज परास अधिकतम कब होती है?', qEn: 'Range of projectile is maximum at:', opts: ['30°', '45°', '60°', '90°'], ans: 1, exp: 'R = (u² sin 2θ)/g, θ = 45° पर sin 90° = 1।' },
+                { sub: 'MATH', ch: 'Calculus', qHi: 'd/dx (sin x) का मान है:', qEn: 'Derivative of sin x is:', opts: ['-cos x', 'cos x', 'tan x', '-sin x'], ans: 1, exp: 'd/dx (sin x) = cos x।' },
+                { sub: 'SST', ch: 'Constitution', qHi: 'भारतीय संविधान कब लागू हुआ?', qEn: 'Indian Constitution came into effect in:', opts: ['1947', '1950', '1952', '1949'], ans: 1, exp: '26 जनवरी 1950 को लागू हुआ।' }
+            ],
+            12: [
+                { sub: 'SCI', ch: 'Electrostatics', qHi: 'विद्युत फ्लक्स का SI मात्रक है:', qEn: 'SI unit of electric flux is:', opts: ['N/C', 'N·m²/C', 'V/m', 'C/m²'], ans: 1, exp: 'Φ = E·A ⇒ मात्रक N·m²/C या V·m।' },
+                { sub: 'SCI', ch: 'Genetics', qHi: 'DNA की द्विकुंडलिनी संरचना किसने दी?', qEn: 'Double helix model of DNA was proposed by:', opts: ['Mendel', 'Watson & Crick', 'Darwin', 'Pasteur'], ans: 1, exp: '1953 में Watson व Crick ने मॉडल दिया।' },
+                { sub: 'MATH', ch: 'Integration', qHi: '∫ (1/x) dx बराबर है:', qEn: 'Integral of 1/x dx is:', opts: ['x²/2', 'ln|x| + C', 'eˣ + C', '-1/x²'], ans: 1, exp: '∫ (1/x) dx = ln|x| + C।' },
+                { sub: 'SST', ch: 'History', qHi: 'दांडी मार्च किस वर्ष हुआ था?', qEn: 'Dandi March took place in:', opts: ['1928', '1930', '1935', '1947'], ans: 1, exp: '12 मार्च 1930 को साबरमती से शुरू हुआ।' }
+            ]
+        };
+
+        const SUBJECTIVE_BANK = {
+            8: [
+                { sub: 'SCI', meta: '3 Marks • NCERT Ch.1', q: 'खरीफ और रबी फसलों में दो अंतर लिखिए।', model: 'खरीफ फसलें वर्षा ऋतु (जून–सितंबर) में बोई जाती हैं (धान, मक्का)। रबी फसलें शीत ऋतु (अक्टूबर–मार्च) में बोई जाती हैं (गेहूँ, चना)।' },
+                { sub: 'MATH', meta: '2 Marks • NCERT Ch.2', q: 'रैखिक समीकरण 3x - 5 = 10 को हल कीजिए।', model: '3x = 15 ⇒ x = 5।' }
+            ],
+            9: [
+                { sub: 'SCI', meta: '3 Marks • NCERT Atoms & Molecules', q: 'मोल संकल्पना को परिभाषित कीजिए तथा आवोगाद्रो संख्या लिखिए।', model: 'किसी पदार्थ के 1 मोल में 6.022 × 10²³ कण (परमाणु, अणु या आयन) उपस्थित होते हैं।' },
+                { sub: 'SCI', meta: '5 Marks • NCERT Motion', q: 'गति के द्वितीय समीकरण s = ut + ½at² को ग्राफीय विधि से लिखिए।', model: 'v-t ग्राफ के अंतर्गत क्षेत्रफल विस्थापन (s) देता है = आयत का क्षेत्रफल (ut) + त्रिभुज का क्षेत्रफल (½at²)।' },
+                { sub: 'SST', meta: '3 Marks • NCERT History', q: 'फ्रांसीसी समाज के तृतीय एस्टेट की मुख्य समस्याएँ क्या थीं?', model: 'सभी करों का बोझ तृतीय एस्टेट पर था, जबकि पादरी व कुलीन वर्ग को कर छूट प्राप्त थी।' }
+            ],
+            10: [
+                { sub: 'SCI', meta: '3 Marks • NCERT Light', q: 'अवतल दर्पण के दो मुख्य उपयोग लिखिए।', model: '1. टॉर्च व सर्चलाइट में समानांतर किरणपुंज के लिए। 2. दाढ़ी बनाने या दंत चिकित्सक द्वारा।' },
+                { sub: 'MATH', meta: '3 Marks • NCERT Quadratic Eq.', q: 'द्विघात सूत्र लिखिए और बताइए कि मूल वास्तविक कब होते हैं।', model: 'x = (-b ± √D)/2a। जब D = b² - 4ac ≥ 0 हो, तब मूल वास्तविक होते हैं।' }
+            ],
+            11: [
+                { sub: 'SCI', meta: '3 Marks • NCERT Physics', q: 'विमीय विश्लेषण के दो उपयोग लिखिए।', model: '1. किसी सूत्र की शुद्धता जाँचना। 2. मात्रकों की एक पद्धति से दूसरी में रूपांतरण।' }
+            ],
+            12: [
+                { sub: 'SCI', meta: '5 Marks • NCERT Electrostatics', q: 'गॉस का नियम लिखिए तथा इसकी भौतिक सार्थकता बताइए।', model: 'किसी बंद पृष्ठ से गुजरने वाला कुल विद्युत फ्लक्स Φ = q_enc / ε₀ होता है।' }
+            ]
+        };
+
+        const ONLINE_RIVALS_POOL = [
+            { name: 'Aaditya_JAC', tag: 'JAC • C9', acc: 0.84, pace: 10 },
+            { name: 'Priya_Ranchi', tag: 'JAC • C9', acc: 0.78, pace: 10 },
+            { name: 'Rohan_Dhanbad', tag: 'CBSE • C10', acc: 0.72, pace: 10 },
+            { name: 'Ananya_CBSE', tag: 'CBSE • C9', acc: 0.68, pace: 10 },
+            { name: 'Vikram_Patna', tag: 'BSEB • C10', acc: 0.62, pace: 10 },
+            { name: 'Sneha_UP', tag: 'UP • C9', acc: 0.58, pace: 10 }
+        ];
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function shuffleQuestionOptions(item) {
+            const correctText = item.opts[item.ans];
+            const shuffledOpts = shuffleArray(item.opts);
+            return {
+                ...item,
+                opts: shuffledOpts,
+                ans: shuffledOpts.indexOf(correctText)
+            };
+        }
+
+        function loadState() {
+            const fallback = {
+                board: 'JAC',
+                cls: 9,
+                lang: 'hi',
+                playerName: 'Student',
+                xp: 0,
+                streak: 1,
+                bestScore: 0,
+                medals: { gold: 0, silver: 0, bronze: 0 },
+                apiKey: '',
+                arcade: defaultArcade()
+            };
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return {
+                    ...fallback,
+                    ...parsed,
+                    medals: { ...fallback.medals, ...(parsed.medals || {}) },
+                    arcade: { ...defaultArcade(), ...(parsed.arcade || {}) }
+                };
+            } catch {
+                return fallback;
+            }
+        }
+
+        let state = loadState();
+        const ARENA_TOTAL = 1000;
+        const ARENA_PAGE_SIZE = 25;
+        let runtime = {
+            mcqPool: [],
+            mcqIndex: 0,
+            mcqScore: 0,
+            mcqAnswered: false,
+            subjIndex: 0,
+            mcqSubjectFilter: 'ALL',
+            subjSubjectFilter: 'ALL',
+            onlineRoom: '',
+            onlineQIdx: 0,
+            onlineScore: 0,
+            onlineStreak: 0,
+            arenaSeed: 9090,
+            arenaPlayers: [],
+            arenaBuckets: new Int32Array(12),
+            arenaBoardFilter: 'ALL',
+            arenaSearch: '',
+            arenaPage: 0,
+            arenaLastSimTs: 0,
+            arenaSimQueued: false,
+            onlineRivals: ONLINE_RIVALS_POOL.slice(0, 5).map(r => ({ ...r, score: 0, streak: 0, lastDelta: 0 })),
+            activeGame: 'balloon',
+            activeLevel: 1,
+            gameTimerId: null,
+            gameRafId: null,
+            matchSelected: null,
+            matchMatched: [],
+            emojiInput: ''
+        };
+
+        function mulberry32(seed) {
+            let t = seed >>> 0;
+            return function () {
+                t += 0x6D2B79F5;
+                let r = Math.imul(t ^ (t >>> 15), 1 | t);
+                r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+                return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function buildArenaRoster(seed = 9090) {
+            const rng = mulberry32(seed);
+            const firstNames = ['Aarav', 'Diya', 'Kabir', 'Ananya', 'Rohan', 'Priya', 'Vivaan', 'Meera', 'Aditya', 'Kavya', 'Arjun', 'Neha', 'Ishaan', 'Riya', 'Siddharth', 'Pooja'];
+            const cities = {
+                JAC: ['Ranchi', 'Dhanbad', 'Jamshedpur', 'Bokaro', 'Deoghar'],
+                CBSE: ['Delhi', 'Pune', 'Bengaluru', 'Jaipur', 'Indore'],
+                BSEB: ['Patna', 'Gaya', 'Muzaffarpur', 'Bhagalpur', 'Darbhanga'],
+                UP: ['Lucknow', 'Varanasi', 'Prayagraj', 'Kanpur', 'Gorakhpur']
+            };
+            const list = [];
+            for (let i = 0; i < ARENA_TOTAL; i++) {
+                const board = BOARDS[i % BOARDS.length];
+                const cls = CLASSES[(i + Math.floor(rng() * 5)) % CLASSES.length];
+                const cityList = cities[board];
+                const city = cityList[Math.floor(rng() * cityList.length)];
+                const name = `${firstNames[Math.floor(rng() * firstNames.length)]}_${String(i + 1).padStart(4, '0')}`;
+                const acc = 0.42 + rng() * 0.48;
+                const baseScore = Math.floor(rng() * 25) * 5;
+                list.push({ id: i, name, board, cls, city, acc, score: baseScore, streak: 0 });
+            }
+            runtime.arenaSeed = seed;
+            runtime.arenaPlayers = list;
+            runtime.arenaBuckets.fill(0);
+            runtime.arenaPage = 0;
+        }
+
+        function getFilteredArenaList() {
+            const q = (runtime.arenaSearch || '').trim().toLowerCase();
+            const board = runtime.arenaBoardFilter || 'ALL';
+            const userRow = {
+                id: 'YOU',
+                name: `${state.playerName} (You)`,
+                board: state.board,
+                cls: state.cls,
+                city: 'Live Room',
+                score: runtime.onlineScore,
+                streak: runtime.onlineStreak,
+                isYou: true
+            };
+            const combined = [userRow, ...runtime.arenaPlayers];
+            combined.sort((a, b) => b.score - a.score);
+            combined.forEach((row, idx) => { row.rank = idx + 1; });
+            return combined.filter(row => {
+                if (board !== 'ALL' && row.board !== board) return false;
+                if (q && !row.name.toLowerCase().includes(q) && !row.city.toLowerCase().includes(q) && !String(row.rank).includes(q)) return false;
+                return true;
+            });
+        }
+
+        function simulateArenaDeltaThrottled(questionIndex = 0) {
+            const now = performance.now();
+            if (now - runtime.arenaLastSimTs < 120) {
+                if (!runtime.arenaSimQueued) {
+                    runtime.arenaSimQueued = true;
+                    setTimeout(() => {
+                        runtime.arenaSimQueued = false;
+                        simulateArenaDeltaThrottled(questionIndex);
+                    }, 130);
+                }
+                return;
+            }
+            runtime.arenaLastSimTs = now;
+            if (!runtime.arenaPlayers.length) buildArenaRoster(runtime.arenaSeed);
+
+            const rng = mulberry32(runtime.arenaSeed + questionIndex * 97 + runtime.onlineScore);
+            let bucketSum = 0;
+            // Delta bucket simulation across all 1,000 players without per-row DOM thrashing
+            for (let i = 0; i < runtime.arenaPlayers.length; i++) {
+                const p = runtime.arenaPlayers[i];
+                const hit = rng() < p.acc;
+                if (hit) {
+                    p.score += 10;
+                    p.streak = Math.min(12, p.streak + 1);
+                } else {
+                    p.streak = 0;
+                }
+                const bucketIdx = Math.min(11, Math.floor(p.score / 20));
+                runtime.arenaBuckets[bucketIdx] += hit ? 1 : 0;
+                bucketSum += p.score;
+            }
+
+            runtime.onlineRivals = runtime.arenaPlayers.slice(0, 5).map(p => ({
+                name: p.name,
+                tag: `${p.board} • C${p.cls}`,
+                score: p.score,
+                streak: p.streak
+            }));
+            runtime.arenaAvgScore = Math.round(bucketSum / runtime.arenaPlayers.length);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el.__t);
+            el.__t = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        function showScreen(name) {
+            clearGameTimer();
+            unlockScroll();
+            const loader = document.getElementById('route-loader');
+            if (loader) {
+                loader.classList.remove('active');
+                void loader.offsetWidth;
+                loader.classList.add('active');
+            }
+            const screens = ['home', 'mcq', 'subjective', 'online', 'games', 'result'];
+            requestAnimationFrame(() => {
+                screens.forEach(s => {
+                    const el = document.getElementById('screen-' + s);
+                    if (el) el.classList.toggle('hidden', s !== name);
+                });
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                if (loader) setTimeout(() => loader.classList.remove('active'), 240);
+            });
+        }
+
+        function computeLevel(xp) {
+            return Math.max(1, Math.floor(xp / 150) + 1);
+        }
+
+        function totalArcadeStars() {
+            let sum = 0;
+            ['balloon', 'match', 'spell', 'emoji'].forEach(g => {
+                (state.arcade[g] || []).forEach(lv => { sum += (lv.stars || 0); });
+            });
+            return sum;
+        }
+
+        function applyUI() {
+            const hi = state.lang === 'hi';
+            document.documentElement.lang = hi ? 'hi' : 'en';
+            document.getElementById('board-class-badge').textContent = `${state.board} • Class ${state.cls}`;
+            document.getElementById('sun-board-tag').textContent = `${state.board} • C${state.cls}`;
+            document.getElementById('sun-label-main').textContent = hi ? 'परीक्षा' : 'MATCH';
+            document.getElementById('brand-subtitle').textContent = hi ? 'ब्रह्मांड कॉस्मिक लॉन्चर • बोर्ड परीक्षा तैयारी' : 'Brahmand Cosmic Launcher • Board Exam Prep';
+            document.getElementById('orbit-heading').textContent = hi ? '🌌 ब्रह्मांड ऑर्बिट लॉन्चर' : '🌌 Brahmand Orbit Launcher';
+            document.getElementById('orbit-hint').textContent = hi ? 'सूर्य या ग्रह पर टैप करें' : 'Tap Sun or any Planet';
+            document.getElementById('label-earth').textContent = hi ? 'लाइव MCQ' : 'Live MCQ';
+            document.getElementById('label-saturn').textContent = hi ? 'सब्जेक्टिव' : 'Subjective';
+            document.getElementById('label-mars').textContent = hi ? 'ऑनलाइन रूम' : 'Online Room';
+            document.getElementById('label-jupiter').textContent = hi ? 'शायरी ट्रॉफी' : 'Trophy PNG';
+        // 50-MCQ Engine (NCERT Class-Specific + Class-Aware ∞ Procedural)
+        function generate50Questions() {
+            const hi = state.lang === 'hi';
+            const filter = runtime.mcqSubjectFilter || 'ALL';
+            const classBank = NCERT_BANK[state.cls] || NCERT_BANK[9];
+            const filteredBank = filter === 'ALL' ? classBank : classBank.filter(q => q.sub === filter);
+            const sourceBank = filteredBank.length ? filteredBank : classBank;
+            const pool = [];
+
+            for (let i = 0; i < 50; i++) {
+                if (i < sourceBank.length * 2) {
+                    const base = sourceBank[i % sourceBank.length];
+                    const item = shuffleQuestionOptions({
+                        q: hi ? base.qHi : base.qEn,
+                        opts: base.opts,
+                        ans: base.ans,
+                        exp: base.exp,
+                        sub: base.sub,
+                        src: `NCERT C${state.cls} • ${base.ch}`
+                    });
+                    pool.push(item);
+                } else {
+                    const a = state.cls + ((i * 3) % 7) + 2;
+                    const b = ((i * 5) % 6) + 2;
+                    const isSci = filter === 'SCI' || (filter === 'ALL' && i % 2 === 1);
+                    if (isSci) {
+                        const mass = a * 2;
+                        const acc = b;
+                        const force = mass * acc;
+                        const raw = shuffleQuestionOptions({
+                            q: hi
+                                ? `Class ${state.cls} NCERT: ${mass} kg द्रव्यमान पर ${acc} m/s² त्वरण के लिए आवश्यक बल (F) है:`
+                                : `Class ${state.cls} NCERT: Force (F) for mass ${mass} kg and acceleration ${acc} m/s² is:`,
+                            opts: [`${force} N`, `${force + acc} N`, `${Math.max(1, force - mass)} N`, `${force * 2} N`],
+                            ans: 0,
+                            exp: `न्यूटन के द्वितीय नियम से F = m × a = ${mass} × ${acc} = ${force} N।`,
+                            sub: 'SCI',
+                            src: `∞ NCERT C${state.cls}`
+                        });
+                        pool.push(raw);
+                    } else {
+                        const ansVal = a * b + state.cls;
+                        const raw = shuffleQuestionOptions({
+                            q: `Class ${state.cls} ∞: (${a} × ${b}) + ${state.cls} = ?`,
+                            opts: [String(ansVal), String(ansVal + 4), String(Math.max(1, ansVal - 3)), String(ansVal + 7)],
+                            ans: 0,
+                            exp: `${a} × ${b} = ${a * b}, फिर + ${state.cls} = ${ansVal}।`,
+                            sub: 'MATH',
+                            src: `∞ NCERT C${state.cls}`
+                        });
+                        pool.push(raw);
+                    }
+                }
+            }
+            return pool;
+        }
+
+        function start50Match() {
+            runtime.mcqPool = generate50Questions();
+            runtime.mcqIndex = 0;
+            runtime.mcqScore = 0;
+            runtime.mcqAnswered = false;
+            showScreen('mcq');
+            renderMcqQuestion();
+        }
+
+        function renderMcqQuestion() {
+            const item = runtime.mcqPool[runtime.mcqIndex];
+            runtime.mcqAnswered = false;
+            document.getElementById('mcq-counter').textContent = `Q ${runtime.mcqIndex + 1} / ${runtime.mcqPool.length}`;
+            document.getElementById('mcq-score-pill').textContent = `Score: ${runtime.mcqScore}`;
+            document.getElementById('mcq-source-tag').textContent = `${state.board} • ${item.src}`;
+            document.getElementById('mcq-subject-tag').textContent = item.sub || 'NCERT';
+            document.getElementById('mcq-question-text').textContent = item.q;
+            document.getElementById('mcq-sticky-note').classList.add('hidden');
+            document.getElementById('btn-mcq-next').disabled = true;
+
+            const labels = ['A', 'B', 'C', 'D'];
+            const grid = document.getElementById('mcq-options-grid');
+            grid.innerHTML = item.opts.map((opt, idx) =>
+                `<button type="button" data-opt="${idx}" class="mcq-opt-btn btn-press text-left p-3.5 rounded-2xl bg-white/5 hover:bg-indigo-500/20 border border-white/15 font-bold text-sm text-white"><span class="text-cyan-300 mr-2">${labels[idx] || ''}.</span>${opt}</button>`
+            ).join('');
+        }
+
+        function handleMcqAnswer(idx) {
+            if (runtime.mcqAnswered) return;
+            runtime.mcqAnswered = true;
+            const item = runtime.mcqPool[runtime.mcqIndex];
+            const buttons = document.querySelectorAll('.mcq-opt-btn');
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === item.ans) btn.className = 'mcq-opt-btn text-left p-3.5 rounded-2xl bg-emerald-500/30 border border-emerald-400 font-black text-sm text-emerald-100';
+                else if (i === idx) btn.className = 'mcq-opt-btn text-left p-3.5 rounded-2xl bg-rose-500/30 border border-rose-400 font-bold text-sm text-rose-100';
+            });
+
+            if (idx === item.ans) {
+                runtime.mcqScore++;
+                state.xp += 10;
+                spawnConfetti(26);
+            } else {
+                document.getElementById('mcq-explanation-text').textContent = item.exp;
+                document.getElementById('mcq-sticky-note').classList.remove('hidden');
+            }
+            saveState();
+            applyUI();
+            document.getElementById('btn-mcq-next').disabled = false;
+        }
+
+        async function syncLiveTrivia() {
+            showToast('🔄 Syncing Open Trivia DB...');
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 7000);
+            try {
+                const res = await fetch('https://opentdb.com/api.php?amount=10&type=multiple', { signal: ctrl.signal });
+                clearTimeout(tid);
+                const data = await res.json();
+                if (Array.isArray(data.results) && data.results.length) {
+                    const decode = s => {
+                        const t = document.createElement('textarea');
+                        t.innerHTML = s;
+                        return t.value;
+                    };
+                    const live = data.results.map(r => {
+                        const opts = [decode(r.correct_answer), ...r.incorrect_answers.map(decode)].sort(() => Math.random() - 0.5);
+                        return {
+                            q: decode(r.question),
+                            opts,
+                            ans: opts.indexOf(decode(r.correct_answer)),
+                            exp: `Correct: ${decode(r.correct_answer)}`,
+                            src: 'Open Trivia DB'
+                        };
+                    });
+                    runtime.mcqPool = [...live, ...runtime.mcqPool.slice(live.length)];
+                    runtime.mcqIndex = 0;
+                    renderMcqQuestion();
+                    showToast('✅ Live Questions Synced!');
+                    return;
+                }
+            } catch {
+                clearTimeout(tid);
+            }
+            showToast('⚡ Offline Mode: Verma Today + ∞ Engine Active');
+        }
+
+        function finishMatch() {
+            const score = runtime.mcqScore;
+            if (score > state.bestScore) state.bestScore = score;
+            let medal = '🥉', title = 'अच्छा प्रयास!', shayari = '“सितारों को छूना है तो रोज़ थोड़ा-थोड़ा चलना होगा।”';
+            if (score >= 40) { state.medals.gold++; medal = '🥇'; title = 'ब्रह्मांड टॉपर!'; shayari = '“मेहनत की आग में तपकर ही असली हीरा चमकता है।”'; }
+            else if (score >= 30) { state.medals.silver++; medal = '🥈'; title = 'शानदार रफ़्तार!'; shayari = '“लहरों से डरकर नौका पार नहीं होती।”'; }
+            else if (score >= 25) { state.medals.bronze++; medal = '🥉'; title = 'मज़बूत शुरुआत!'; shayari = '“बूंद-बूंद से ही सागर भरता है।”'; }
+            saveState();
+            applyUI();
+            document.getElementById('result-medal-icon').textContent = medal;
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-score-line').textContent = `Score: ${score} / ${runtime.mcqPool.length}`;
+            document.getElementById('result-shayari').textContent = shayari;
+            spawnConfetti(80);
+            showScreen('result');
+        }
+
+        // Subjective
+        function openSubjective() {
+            showScreen('subjective');
+            renderSubjective();
+        }
+        function renderSubjective() {
+            const listAll = SUBJECTIVE_BANK[state.cls] || SUBJECTIVE_BANK[9];
+            const filter = runtime.subjSubjectFilter || 'ALL';
+            const list = filter === 'ALL' ? listAll : (listAll.filter(q => q.sub === filter).length ? listAll.filter(q => q.sub === filter) : listAll);
+            const q = list[runtime.subjIndex % list.length];
+            document.getElementById('subj-q-meta').textContent = `${state.board} • Class ${state.cls} • ${q.meta}`;
+            document.getElementById('subj-q-text').textContent = q.q;
+            document.getElementById('subj-model-box').textContent = q.model;
+            document.getElementById('subj-model-box').classList.add('hidden');
+        }
+
+        // Online Room & Shayari Trophy Canvas
+        function openOnlineRoom() {
+            if (!runtime.arenaPlayers.length) buildArenaRoster(runtime.arenaSeed);
+            showScreen('online');
+            renderRoster();
+            renderLeaderboard();
+            drawTrophyCanvas();
+        }
+        function renderRoster() {
+            const rosterEl = document.getElementById('online-roster');
+            if (!rosterEl) return;
+            const liveBadge = document.getElementById('online-live-count');
+            if (liveBadge) liveBadge.textContent = `🟢 ${ARENA_TOTAL.toLocaleString()} Online`;
+            const players = [
+                { name: `${state.playerName} (You)`, tag: `${state.board} • C${state.cls}`, status: 'READY' },
+                ...runtime.onlineRivals.map(r => ({ name: r.name, tag: r.tag, status: r.streak >= 2 ? `🔥${r.streak}` : 'LIVE' }))
+            ];
+            rosterEl.innerHTML = players.map(p =>
+                `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/60 border border-white/10"><span class="font-bold text-white truncate">${p.name}</span><span class="text-emerald-300 font-black ml-2">${p.status}</span></div>`
+            ).join('');
+        }
+        function getUserRank(list) {
+            const found = list.find(r => r.isYou);
+            if (found && found.rank) return found.rank;
+            let ahead = 0;
+            for (let i = 0; i < runtime.arenaPlayers.length; i++) {
+                if (runtime.arenaPlayers[i].score > runtime.onlineScore) ahead++;
+            }
+            return ahead + 1;
+        }
+        function renderLeaderboard() {
+            const filtered = getFilteredArenaList();
+            const totalPages = Math.max(1, Math.ceil(filtered.length / ARENA_PAGE_SIZE));
+            runtime.arenaPage = Math.min(runtime.arenaPage, totalPages - 1);
+            const start = runtime.arenaPage * ARENA_PAGE_SIZE;
+            const pageRows = filtered.slice(start, start + ARENA_PAGE_SIZE);
+
+            const myRank = getUserRank(filtered);
+            const rankSummary = document.getElementById('arena-my-rank-summary');
+            if (rankSummary) rankSummary.textContent = `Rank: #${myRank} / ${ARENA_TOTAL.toLocaleString()}`;
+            const avgSummary = document.getElementById('arena-avg-summary');
+            if (avgSummary) avgSummary.textContent = `Avg: ${runtime.arenaAvgScore || 0} pts • Filtered: ${filtered.length}`;
+            const pageLabel = document.getElementById('arena-page-label');
+            if (pageLabel) pageLabel.textContent = `Page ${runtime.arenaPage + 1} / ${totalPages}`;
+
+            const lbEl = document.getElementById('online-leaderboard');
+            if (!lbEl) return;
+            if (!pageRows.length) {
+                lbEl.innerHTML = `<div class="px-3 py-4 text-center text-slate-400">No matching players in arena.</div>`;
+                return filtered;
+            }
+            const frag = document.createDocumentFragment();
+            pageRows.forEach(r => {
+                const row = document.createElement('div');
+                row.className = `flex justify-between items-center px-3 py-2 rounded-xl ${r.isYou ? 'bg-cyan-500/20 border border-cyan-400/50' : 'bg-white/5 border border-white/10'} font-bold`;
+                row.innerHTML = `<span class="truncate">#${r.rank} ${r.name} <span class="text-[10px] text-slate-400">${r.board}•C${r.cls}</span> ${r.streak ? `<span class="text-amber-300">🔥${r.streak}</span>` : ''}</span><span class="text-cyan-300 ml-2 shrink-0">${r.score} pts</span>`;
+                frag.appendChild(row);
+            });
+            lbEl.replaceChildren(frag);
+            return filtered;
+        }
+        function jumpToMyRank() {
+            const filtered = getFilteredArenaList();
+            const idx = filtered.findIndex(r => r.isYou);
+            if (idx === -1) {
+                runtime.arenaBoardFilter = 'ALL';
+                runtime.arenaSearch = '';
+                document.getElementById('arena-board-filter').value = 'ALL';
+                document.getElementById('arena-search-input').value = '';
+                const resetList = getFilteredArenaList();
+                const rIdx = Math.max(0, resetList.findIndex(r => r.isYou));
+                runtime.arenaPage = Math.floor(rIdx / ARENA_PAGE_SIZE);
+            } else {
+                runtime.arenaPage = Math.floor(idx / ARENA_PAGE_SIZE);
+            }
+            renderLeaderboard();
+            const lbEl = document.getElementById('online-leaderboard');
+            if (lbEl) lbEl.scrollTop = 0;
+            showToast(`🎯 Jumped to Rank #${getUserRank(filtered)}`);
+        }
+        function drawTrophyCanvas() {
+            const canvas = document.getElementById('trophy-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const rank = getUserRank(getFilteredArenaList());
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#09031A');
+            g.addColorStop(0.5, '#1B0B3B');
+            g.addColorStop(1, '#041226');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#FFB703';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(18, 18, w - 36, h - 36);
+
+            ctx.fillStyle = '#FFB703';
+            ctx.font = 'bold 40px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🏆 RANK #${rank} / 1,000 • PADHLE`, w / 2, 100);
+
+            ctx.fillStyle = '#00F5D4';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(`${state.playerName} • ${state.board} Class ${state.cls}`, w / 2, 168);
+
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '24px sans-serif';
+            ctx.fillText('“सपनों की उड़ान को कोई रोक नहीं सकता,”', w / 2, 255);
+            ctx.fillText('“जब पढ़ने की ज़िद हो ब्रह्मांड से भी ज़्यादा।”', w / 2, 298);
+
+            ctx.fillStyle = '#C4B5FD';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`Room: ${runtime.onlineRoom || 'LIVE-1K'}  •  Best: ${state.bestScore}/50  •  XP: ${state.xp}`, w / 2, 378);
+        }
+        function renderRoster() {
+            const rosterEl = document.getElementById('online-roster');
+            if (!rosterEl) return;
+            const players = [
+                { name: `${state.playerName} (You)`, tag: `${state.board} • C${state.cls}`, status: 'READY' },
+                ...runtime.onlineRivals.map(r => ({ name: r.name, tag: r.tag, status: r.streak >= 2 ? `🔥${r.streak}` : 'LIVE' }))
+            ];
+            rosterEl.innerHTML = players.map(p =>
+                `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/60 border border-white/10"><span class="font-bold text-white truncate">${p.name}</span><span class="text-emerald-300 font-black ml-2">${p.status}</span></div>`
+            ).join('');
+        }
+        function getUserRank(list) {
+            const idx = list.findIndex(r => r.isYou);
+            return idx === -1 ? list.length : idx + 1;
+        }
+        function renderLeaderboard() {
+            const list = [
+                { name: `${state.playerName} (You)`, score: runtime.onlineScore, streak: runtime.onlineStreak, isYou: true },
+                ...runtime.onlineRivals.map(r => ({ ...r, isYou: false }))
+            ].sort((a, b) => b.score - a.score);
+            document.getElementById('online-leaderboard').innerHTML = list.map((r, i) =>
+                `<div class="flex justify-between items-center px-3 py-2 rounded-xl ${r.isYou ? 'bg-cyan-500/20 border border-cyan-400/50' : 'bg-white/5 border border-white/10'} font-bold"><span>#${i + 1} ${r.name} ${r.streak ? `<span class="text-amber-300">🔥${r.streak}</span>` : ''}</span><span class="text-cyan-300">${r.score} pts</span></div>`
+            ).join('');
+            return list;
+        }
+        function drawTrophyCanvas() {
+            const canvas = document.getElementById('trophy-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const list = [
+                { name: `${state.playerName} (You)`, score: runtime.onlineScore, isYou: true },
+                ...runtime.onlineRivals.map(r => ({ ...r, isYou: false }))
+            ].sort((a, b) => b.score - a.score);
+            const rank = getUserRank(list);
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#09031A');
+            g.addColorStop(0.5, '#1B0B3B');
+            g.addColorStop(1, '#041226');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#FFB703';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(18, 18, w - 36, h - 36);
+
+            ctx.fillStyle = '#FFB703';
+            ctx.font = 'bold 42px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🏆 RANK #${rank} • PADHLE TROPHY`, w / 2, 100);
+
+            ctx.fillStyle = '#00F5D4';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(`${state.playerName} • ${state.board} Class ${state.cls}`, w / 2, 168);
+
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '24px sans-serif';
+            ctx.fillText('“सपनों की उड़ान को कोई रोक नहीं सकता,”', w / 2, 255);
+            ctx.fillText('“जब पढ़ने की ज़िद हो ब्रह्मांड से भी ज़्यादा।”', w / 2, 298);
+
+            ctx.fillStyle = '#C4B5FD';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`Room: ${runtime.onlineRoom || 'LIVE'}  •  Best: ${state.bestScore}/50  •  XP: ${state.xp}`, w / 2, 378);
+        }
+
+        // Online Room & Shayari Trophy Canvas
+        function openOnlineRoom() {
+            showScreen('online');
+            renderLeaderboard();
+            drawTrophyCanvas();
+        }
+        function renderLeaderboard() {
+            const list = [
+                { name: `${state.playerName} (You)`, score: runtime.onlineScore },
+                ...runtime.onlineRivals
+            ].sort((a, b) => b.score - a.score);
+            document.getElementById('online-leaderboard').innerHTML = list.map((r, i) =>
+                `<div class="flex justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 font-bold"><span>#${i + 1} ${r.name}</span><span class="text-cyan-300">${r.score} pts</span></div>`
+            ).join('');
+        }
+        function drawTrophyCanvas() {
+            const canvas = document.getElementById('trophy-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#09031A');
+            g.addColorStop(0.5, '#1B0B3B');
+            g.addColorStop(1, '#041226');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#FFB703';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(18, 18, w - 36, h - 36);
+
+            ctx.fillStyle = '#FFB703';
+            ctx.font = 'bold 44px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🏆 PADHLE SHAYARI TROPHY', w / 2, 100);
+
+            ctx.fillStyle = '#00F5D4';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(`${state.playerName} • ${state.board} Class ${state.cls}`, w / 2, 168);
+
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '24px sans-serif';
+            ctx.fillText('“सपनों की उड़ान को कोई रोक नहीं सकता,”', w / 2, 255);
+            ctx.fillText('“जब पढ़ने की ज़िद हो ब्रह्मांड से भी ज़्यादा।”', w / 2, 298);
+
+            ctx.fillStyle = '#C4B5FD';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`Best: ${state.bestScore}/50  •  XP: ${state.xp}  •  Stars: ${totalArcadeStars()}/120`, w / 2, 378);
+        }
+
+        // 40-Level Study Games Arcade
+        function clearGameTimer() {
+            if (runtime.gameTimerId) { clearInterval(runtime.gameTimerId); runtime.gameTimerId = null; }
+            if (runtime.gameRafId) { cancelAnimationFrame(runtime.gameRafId); runtime.gameRafId = null; }
+        }
+
+        function openArcade(game = runtime.activeGame) {
+            runtime.activeGame = game;
+            showScreen('games');
+            renderLevelGrid();
+            launchGameLevel(runtime.activeGame, runtime.activeLevel);
+        }
+
+        function renderLevelGrid() {
+            const arr = state.arcade[runtime.activeGame] || [];
+            document.getElementById('game-level-grid').innerHTML = arr.map((lv, idx) => {
+                const n = idx + 1;
+                const active = n === runtime.activeLevel;
+                return `<button type="button" data-lvl="${n}" ${lv.unlocked ? '' : 'disabled'} class="arcade-lvl-btn btn-press py-2 rounded-xl border text-xs font-black ${active ? 'bg-cyan-400 text-slate-950 border-cyan-200' : lv.unlocked ? 'bg-white/10 text-white border-white/20' : 'bg-white/5 text-slate-600 border-white/5'}">${lv.unlocked ? `L${n}` : '🔒'}<div class="text-[9px]">${'⭐'.repeat(lv.stars || 0)}</div></button>`;
+            }).join('');
+        }
+
+        function completeArcadeLevel(game, lvl, stars = 3) {
+            clearGameTimer();
+            const arr = state.arcade[game];
+            arr[lvl - 1].stars = Math.max(arr[lvl - 1].stars || 0, stars);
+            if (lvl < 10) arr[lvl].unlocked = true;
+            state.xp += stars * 15;
+            spawnConfetti(36);
+            saveState();
+            applyUI();
+            renderLevelGrid();
+            showToast(`🎉 Level ${lvl} Cleared! +${stars * 15} XP`);
+        }
+
+        function launchGameLevel(game, lvl) {
+            clearGameTimer();
+            runtime.activeGame = game;
+            runtime.activeLevel = lvl;
+            renderLevelGrid();
+            const stage = document.getElementById('game-stage');
+
+            if (game === 'balloon') {
+                const target = WORD_BANK[(lvl - 1) % WORD_BANK.length];
+                const distractors = WORD_BANK.filter(w => w.en !== target.en).sort(() => Math.random() - 0.5).slice(0, 3);
+                const opts = [target, ...distractors].sort(() => Math.random() - 0.5);
+                const colors = ['from-rose-500 to-pink-600', 'from-cyan-400 to-blue-600', 'from-amber-400 to-orange-500', 'from-emerald-400 to-teal-600'];
+                stage.innerHTML = `
+                    <div class="text-center space-y-1">
+                        <div class="text-xs font-black text-rose-300">🎈 Balloon Pop • Level ${lvl}/10</div>
+                        <div class="text-2xl font-black text-white">अर्थ: ${target.hi}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-6 py-6">
+                        ${opts.map((o, i) => `<button type="button" data-bword="${o.en}" class="balloon-btn balloon-orb bg-gradient-to-br ${colors[i % 4]} w-28 h-32 flex items-center justify-center font-black text-xs text-slate-950 shadow-xl btn-press" style="--bspeed:${2.4 + i * 0.35}s">${o.en}</button>`).join('')}
+                    </div>
+                `;
+                stage.querySelectorAll('.balloon-btn').forEach(b => {
+                    b.addEventListener('click', () => {
+                        if (b.dataset.bword === target.en) {
+                            b.classList.add('animate-pop');
+                            setTimeout(() => completeArcadeLevel('balloon', lvl, 3), 240);
+                        } else {
+                            showToast(`💡 Hint: ${target.en[0]}... (${target.hi})`);
+                        }
+                    });
+                });
+                return;
+            }
+
+            if (game === 'match') {
+                const pairs = WORD_BANK.slice(0, Math.min(6, 3 + Math.ceil(lvl / 3)));
+                const cards = [];
+                pairs.forEach((p, i) => {
+                    cards.push({ id: `e-${i}`, pair: i, text: p.en });
+                    cards.push({ id: `h-${i}`, pair: i, text: p.hi });
+                });
+                cards.sort(() => Math.random() - 0.5);
+                runtime.matchSelected = null;
+                runtime.matchMatched = [];
+                stage.innerHTML = `
+                    <div class="text-xs font-black text-cyan-300 text-center">⚡ Fast Word Match • Level ${lvl}/10</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        ${cards.map(c => `<button type="button" data-pair="${c.pair}" data-cid="${c.id}" class="match-card btn-press p-4 rounded-2xl bg-white/5 border border-white/15 font-extrabold text-sm text-white">${c.text}</button>`).join('')}
+                    </div>
+                `;
+                stage.querySelectorAll('.match-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const cid = card.dataset.cid;
+                        const pair = Number(card.dataset.pair);
+                        if (runtime.matchMatched.includes(cid)) return;
+                        if (!runtime.matchSelected) {
+                            runtime.matchSelected = { cid, pair, el: card };
+                            card.classList.add('border-cyan-400', 'bg-cyan-500/20');
+                        } else if (runtime.matchSelected.cid === cid) {
+                            return;
+                        } else if (runtime.matchSelected.pair === pair) {
+                            runtime.matchMatched.push(cid, runtime.matchSelected.cid);
+                            card.classList.add('border-emerald-400', 'bg-emerald-500/25');
+                            runtime.matchSelected.el.classList.add('border-emerald-400', 'bg-emerald-500/25');
+                            runtime.matchSelected = null;
+                            if (runtime.matchMatched.length === cards.length) completeArcadeLevel('match', lvl, 3);
+                        } else {
+                            showToast('❌ Try again');
+                            runtime.matchSelected.el.classList.remove('border-cyan-400', 'bg-cyan-500/20');
+                            runtime.matchSelected = null;
+                        }
+                    });
+                });
+                return;
+            }
+
+            if (game === 'spell') {
+                const item = SPELL_LEVELS[(lvl - 1) % SPELL_LEVELS.length];
+                const durationMs = Math.max(5000, 12000 - lvl * 600);
+                const startTs = performance.now();
+                stage.innerHTML = `
+                    <div class="text-xs font-black text-violet-300 text-center">⚔️ Spelling Battle • Level ${lvl}/10</div>
+                    <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden"><div id="spell-fuse" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400" style="width:100%"></div></div>
+                    <div class="text-center text-xl font-black text-white">${state.lang === 'hi' ? item.hintHi : item.hintEn}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${item.opts.map(o => `<button type="button" data-spell="${o}" class="spell-btn btn-press p-4 rounded-2xl bg-white/5 border border-white/15 font-black text-base text-white">${o}</button>`).join('')}
+                    </div>
+                `;
+                const step = (now) => {
+                    if (document.hidden) { runtime.gameRafId = requestAnimationFrame(step); return; }
+                    const pct = Math.max(0, 100 - ((now - startTs) / durationMs) * 100);
+                    const bar = document.getElementById('spell-fuse');
+                    if (bar) bar.style.width = `${pct.toFixed(2)}%`;
+                    if (pct <= 0) {
+                        clearGameTimer();
+                        showToast(`⏰ Answer: ${item.ans}`);
+                        return;
+                    }
+                    runtime.gameRafId = requestAnimationFrame(step);
+                };
+                runtime.gameRafId = requestAnimationFrame(step);
+                stage.querySelectorAll('.spell-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (btn.dataset.spell === item.ans) completeArcadeLevel('spell', lvl, 3);
+                        else showToast('❌ Wrong spelling!');
+                    });
+                });
+                return;
+            }
+
+            // Emoji Guess Sprint
+            const target = WORD_BANK[(lvl - 1) % WORD_BANK.length];
+            runtime.emojiInput = '';
+            const letters = (target.en + 'XYZ').slice(0, Math.max(target.en.length, 6)).split('').sort(() => Math.random() - 0.5);
+            stage.innerHTML = `
+                <div class="text-xs font-black text-amber-300 text-center">🧩 Emoji Sprint • Level ${lvl}/10 (${target.hi})</div>
+                <div class="text-6xl text-center">${target.emoji}</div>
+                <div id="emoji-ans-box" class="text-center text-2xl font-black tracking-widest text-cyan-300 min-h-[36px]"></div>
+                <div class="flex flex-wrap justify-center gap-2">
+                    ${letters.map(ch => `<button type="button" class="emoji-tile btn-press w-11 h-11 rounded-xl bg-white/10 border border-white/20 font-black text-base">${ch}</button>`).join('')}
+                </div>
+                <div class="flex justify-center gap-2">
+                    <button id="btn-emoji-clear" type="button" class="btn-press px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Clear</button>
+                </div>
+            `;
+            stage.querySelectorAll('.emoji-tile').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    runtime.emojiInput += btn.textContent;
+                    document.getElementById('emoji-ans-box').textContent = runtime.emojiInput;
+                    if (runtime.emojiInput === target.en) completeArcadeLevel('emoji', lvl, 3);
+                    else if (runtime.emojiInput.length >= target.en.length) {
+                        showToast(`💡 Word: ${target.en}`);
+                        runtime.emojiInput = '';
+                        document.getElementById('emoji-ans-box').textContent = '';
+                    }
+                });
+            });
+            document.getElementById('btn-emoji-clear').addEventListener('click', () => {
+                runtime.emojiInput = '';
+                document.getElementById('emoji-ans-box').textContent = '';
+            });
+        }
+
+        // Guruji 4-Tab Drawer & Gemini AI + Offline Library
+        function openGuruji() {
+            document.getElementById('guruji-drawer').classList.remove('hidden');
+        }
+        function closeGuruji() {
+            document.getElementById('guruji-drawer').classList.add('hidden');
+            unlockScroll();
+        }
+        function switchGurujiTab(tab) {
+            document.querySelectorAll('.gtab-btn').forEach(b => {
+                const active = b.dataset.gtab === tab;
+                b.className = `gtab-btn py-2 rounded-xl ${active ? 'bg-amber-400 text-slate-950' : 'bg-white/5 text-slate-200'}`;
+            });
+            ['chat', 'hints', 'formulas', 'notes'].forEach(t => {
+                document.getElementById('gpanel-' + t).classList.toggle('hidden', t !== tab);
+            });
+        }
+        function renderGurujiPanels() {
+            document.getElementById('gpanel-hints').innerHTML = GURUJI_HINTS.map(h => `<div class="p-3 rounded-2xl bg-white/5 border border-white/10 text-amber-100">💡 ${h}</div>`).join('');
+            document.getElementById('gpanel-formulas').innerHTML = GURUJI_FORMULAS.map(f => `<div class="p-3 rounded-2xl bg-white/5 border border-white/10 text-cyan-200 font-bold">📐 ${f}</div>`).join('');
+            document.getElementById('gpanel-notes').innerHTML = GURUJI_NOTES.map(n => `<div class="p-3 rounded-2xl bg-white/5 border border-white/10 text-emerald-200">📝 ${n}</div>`).join('');
+        }
+
+        function offlineGurujiBrain(promptText) {
+            const q = promptText.toLowerCase();
+            if (q.includes('ohm') || q.includes('ओम')) return 'ओम के नियम के अनुसार V = I × R। स्थिर ताप पर धारा (I), विभवांतर (V) के समानुपाती होती है।';
+            if (q.includes('quadratic') || q.includes('द्विघात')) return 'द्विघात सूत्र: x = (-b ± √(b² - 4ac)) / 2a। D ≥ 0 होने पर मूल वास्तविक होते हैं।';
+            if (q.includes('ph') || q.includes('जल')) return 'शुद्ध जल का pH मान 7 होता है (उदासीन)।';
+            return `(${state.board} • Class ${state.cls}) गुरुजी नोट: इस टॉपिक के मुख्य सूत्र याद करें, 5 MCQ हल करें और उत्तर को पॉइंट्स में लिखें।`;
+        }
+
+        async function sendGurujiMessage() {
+            const input = document.getElementById('guruji-chat-input');
+            const log = document.getElementById('guruji-chat-log');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            log.insertAdjacentHTML('beforeend', `<div class="bg-cyan-500/20 border border-cyan-400/40 rounded-2xl p-2.5 text-white ml-8">${text}</div>`);
+            const pendingId = 'g-pending-' + Date.now();
+            log.insertAdjacentHTML('beforeend', `<div id="${pendingId}" class="bg-white/5 border border-white/10 rounded-2xl p-2.5 text-amber-200 mr-8">🦉 सोच रहे हैं...</div>`);
+            log.scrollTop = log.scrollHeight;
+
+            let reply = '';
+            const apiKey = (state.apiKey || '').trim();
+            if (apiKey) {
+                const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+                for (const model of models) {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 7000);
+                    try {
+                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: `You are Guruji for ${state.board} Class ${state.cls} in ${state.lang === 'hi' ? 'Hindi' : 'English'}. Keep it crisp and helpful: ${text}` }] }]
+                            }),
+                            signal: ctrl.signal
+                        });
+                        clearTimeout(tid);
+                        if (res.ok) {
+                            const data = await res.json();
+                            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                            if (reply) break;
+                        }
+                    } catch {
+                        clearTimeout(tid);
+                    }
+                }
+            }
+            if (!reply) reply = offlineGurujiBrain(text);
+
+            const pendingEl = document.getElementById(pendingId);
+            if (pendingEl) pendingEl.textContent = `🦉 ${reply}`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Confetti
+        function spawnConfetti(count = 40) {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#FF2A85', '#00F5D4', '#FFB703', '#8B5CF6', '#00E676'];
+            const parts = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                vx: (Math.random() - 0.5) * 5,
+                vy: 3 + Math.random() * 5,
+                size: 5 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+            let frames = 0;
+            function tick() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                parts.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+                });
+                frames++;
+                if (frames < 75) requestAnimationFrame(tick);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // 60/120Hz Brahmand Canvas (DPR <= 2, delta-time, visibilitychange pause/resume)
+        function initGalaxyBackground() {
+            const canvas = document.getElementById('galaxy-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d', { alpha: true });
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let w = 0, h = 0, angle = 0, lastTs = 0, rafId = null, stars = [], shooting = null;
+            const palette = ['#FFFFFF', '#00F5D4', '#FFB703', '#C4B5FD', '#F472B6'];
+
+            function resize() {
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const count = Math.min(160, Math.floor((w * h) / 7800));
+                stars = Array.from({ length: count }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 0.6 + Math.random() * 1.8,
+                    a: 0.25 + Math.random() * 0.75,
+                    da: (0.4 + Math.random() * 0.9) * (Math.random() > 0.5 ? 1 : -1),
+                    color: palette[Math.floor(Math.random() * palette.length)]
+                }));
+            }
+
+            function render(dt) {
+                ctx.clearRect(0, 0, w, h);
+                ctx.save();
+                ctx.translate(w * 0.5, h * 0.36);
+                ctx.rotate(angle);
+                const galR = Math.min(w, h) * 0.52;
+                const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, galR);
+                grad.addColorStop(0, 'rgba(139, 92, 246, 0.16)');
+                grad.addColorStop(0.45, 'rgba(0, 245, 212, 0.08)');
+                grad.addColorStop(0.8, 'rgba(255, 42, 133, 0.06)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, galR, galR * 0.44, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                angle += 0.05 * dt;
+
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    s.a += s.da * dt;
+                    if (s.a > 0.96) { s.a = 0.96; s.da *= -1; }
+                    else if (s.a < 0.15) { s.a = 0.15; s.da *= -1; }
+                    ctx.globalAlpha = s.a;
+                    ctx.fillStyle = s.color;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+
+                if (!shooting && Math.random() < 0.25 * dt) {
+                    shooting = { x: Math.random() * w * 0.85, y: Math.random() * h * 0.4, len: 90, vx: 520, vy: 250, alpha: 1 };
+                }
+                if (shooting) {
+                    ctx.strokeStyle = `rgba(0, 245, 212, ${shooting.alpha})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(shooting.x, shooting.y);
+                    ctx.lineTo(shooting.x - shooting.len, shooting.y - shooting.len * 0.45);
+                    ctx.stroke();
+                    shooting.x += shooting.vx * dt;
+                    shooting.y += shooting.vy * dt;
+                    shooting.alpha -= 1.15 * dt;
+                    if (shooting.alpha <= 0) shooting = null;
+                }
+            }
+
+            function loop(now) {
+                if (document.hidden) { rafId = null; return; }
+                const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
+                lastTs = now;
+                render(dt);
+                rafId = requestAnimationFrame(loop);
+            }
+
+            function start() {
+                if (reduced) { render(0); return; }
+                if (!rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(loop); }
+            }
+
+            window.addEventListener('resize', resize, { passive: true });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+                else start();
+            });
+            resize();
+            start();
+        }
+
+        function renderSettingsModals() {
+            document.getElementById('modal-board-pills').innerHTML = BOARDS.map(b =>
+                `<button type="button" data-board="${b}" class="board-pick-btn btn-press py-2 rounded-xl text-xs font-black border ${b === state.board ? 'bg-cyan-400 text-slate-950 border-cyan-200' : 'bg-white/5 text-white border-white/15'}">${b}</button>`
+            ).join('');
+            document.getElementById('modal-class-pills').innerHTML = CLASSES.map(c =>
+                `<button type="button" data-mcls="${c}" class="mcls-pick-btn btn-press py-2 rounded-xl text-xs font-black border ${c === state.cls ? 'bg-indigo-400 text-slate-950 border-indigo-200' : 'bg-white/5 text-white border-white/15'}">${c}</button>`
+            ).join('');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            lockScrollForModal();
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            releaseModalScrollLock();
+        }
+
+        function wireEvents() {
+            document.getElementById('brand-home-btn').addEventListener('click', () => showScreen('home'));
+            document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+                state.lang = state.lang === 'hi' ? 'en' : 'hi';
+                saveState();
+                applyUI();
+            });
+
+            // Orbit Launcher
+            document.getElementById('orbit-sun-mcq').addEventListener('click', start50Match);
+            document.getElementById('planet-mcq-live').addEventListener('click', () => { start50Match(); syncLiveTrivia(); });
+            document.getElementById('planet-subjective').addEventListener('click', openSubjective);
+            document.getElementById('planet-online').addEventListener('click', openOnlineRoom);
+            document.getElementById('planet-trophy').addEventListener('click', openOnlineRoom);
+            document.getElementById('planet-settings').addEventListener('click', () => {
+                renderSettingsModals();
+                openModal('settings-modal');
+            });
+            document.getElementById('btn-open-arcade').addEventListener('click', () => openArcade());
+
+            // Class quick pills
+            document.getElementById('class-pills-row').addEventListener('click', e => {
+                const btn = e.target.closest('.cls-pill');
+                if (!btn) return;
+                state.cls = Number(btn.dataset.cls);
+                saveState();
+                applyUI();
+            });
+
+            // MCQ controls
+            document.getElementById('mcq-back-home').addEventListener('click', () => showScreen('home'));
+            document.getElementById('mcq-subject-filter').addEventListener('change', e => {
+                runtime.mcqSubjectFilter = e.target.value;
+                start50Match();
+            });
+            document.getElementById('btn-live-sync').addEventListener('click', syncLiveTrivia);
+            document.getElementById('mcq-options-grid').addEventListener('click', e => {
+                const btn = e.target.closest('.mcq-opt-btn');
+                if (btn) handleMcqAnswer(Number(btn.dataset.opt));
+            });
+            document.getElementById('btn-mcq-next').addEventListener('click', () => {
+                if (runtime.mcqIndex + 1 < runtime.mcqPool.length) {
+                    runtime.mcqIndex++;
+                    renderMcqQuestion();
+                } else {
+                    finishMatch();
+                }
+            });
+
+            // Subjective controls
+            document.getElementById('subj-back-home').addEventListener('click', () => showScreen('home'));
+            document.getElementById('subj-subject-filter').addEventListener('change', e => {
+                runtime.subjSubjectFilter = e.target.value;
+                runtime.subjIndex = 0;
+                renderSubjective();
+            });
+            document.getElementById('btn-subj-next').addEventListener('click', () => { runtime.subjIndex++; renderSubjective(); });
+            document.getElementById('btn-toggle-model').addEventListener('click', () => document.getElementById('subj-model-box').classList.toggle('hidden'));
+
+            // Online Room controls
+            document.getElementById('online-back-home').addEventListener('click', () => showScreen('home'));
+            document.getElementById('btn-copy-invite').addEventListener('click', () => {
+                const code = runtime.onlineRoom || document.getElementById('room-code-input').value || '9090';
+                const txt = `PadhLe Exam Room Code: ${code} (${state.board} Class ${state.cls})`;
+                const ta = document.createElement('textarea');
+                ta.value = txt;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch {}
+                document.body.removeChild(ta);
+                showToast(`📋 Copied Room ${code}`);
+            });
+            document.getElementById('btn-create-room').addEventListener('click', () => {
+                const code = String(Math.floor(1000 + Math.random() * 9000));
+                document.getElementById('room-code-input').value = code;
+                runtime.onlineRoom = code;
+                buildArenaRoster(Number(code) || 9090);
+                document.getElementById('online-room-badge').textContent = `Room: ${code} • 1K`;
+                startOnlineQuestion();
+            });
+            document.getElementById('btn-join-room').addEventListener('click', () => {
+                const code = (document.getElementById('room-code-input').value || '4040').trim();
+                runtime.onlineRoom = code;
+                buildArenaRoster(Number(code) || 4040);
+                document.getElementById('online-room-badge').textContent = `Room: ${code} • 1K`;
+                startOnlineQuestion();
+            });
+            document.getElementById('arena-search-input').addEventListener('input', e => {
+                runtime.arenaSearch = e.target.value;
+                runtime.arenaPage = 0;
+                renderLeaderboard();
+            });
+            document.getElementById('arena-board-filter').addEventListener('change', e => {
+                runtime.arenaBoardFilter = e.target.value;
+                runtime.arenaPage = 0;
+                renderLeaderboard();
+            });
+            document.getElementById('btn-jump-my-rank').addEventListener('click', jumpToMyRank);
+            document.getElementById('btn-arena-prev').addEventListener('click', () => {
+                runtime.arenaPage = Math.max(0, runtime.arenaPage - 1);
+                renderLeaderboard();
+            });
+            document.getElementById('btn-arena-next').addEventListener('click', () => {
+                runtime.arenaPage++;
+                renderLeaderboard();
+            });
+            document.getElementById('btn-download-trophy').addEventListener('click', () => {
+                drawTrophyCanvas();
+                const link = document.createElement('a');
+                link.download = `padhle-trophy-${state.playerName}.png`;
+                link.href = document.getElementById('trophy-canvas').toDataURL('image/png');
+                link.click();
+                showToast('📥 Shayari Trophy PNG Downloaded!');
+            });
+
+            // Arcade controls
+            document.getElementById('games-back-home').addEventListener('click', () => showScreen('home'));
+            document.querySelectorAll('.game-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => openArcade(btn.dataset.game));
+            });
+            document.getElementById('game-level-grid').addEventListener('click', e => {
+                const btn = e.target.closest('.arcade-lvl-btn');
+                if (btn && !btn.disabled) launchGameLevel(runtime.activeGame, Number(btn.dataset.lvl));
+            });
+
+            // Result controls
+            document.getElementById('btn-result-trophy').addEventListener('click', openOnlineRoom);
+            document.getElementById('btn-result-retry').addEventListener('click', start50Match);
+            document.getElementById('btn-result-home').addEventListener('click', () => showScreen('home'));
+
+            // Guruji controls
+            document.getElementById('guruji-fab').addEventListener('click', () => {
+                const d = document.getElementById('guruji-drawer');
+                if (d.classList.contains('hidden')) openGuruji();
+                else closeGuruji();
+            });
+            document.getElementById('btn-close-guruji').addEventListener('click', closeGuruji);
+            document.querySelectorAll('.gtab-btn').forEach(btn => btn.addEventListener('click', () => switchGurujiTab(btn.dataset.gtab)));
+            document.getElementById('btn-guruji-send').addEventListener('click', sendGurujiMessage);
+            document.getElementById('guruji-chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendGurujiMessage(); });
+            document.getElementById('btn-save-inline-key').addEventListener('click', () => {
+                state.apiKey = document.getElementById('guruji-inline-key').value.trim();
+                saveState();
+                applyUI();
+                showToast('🔑 API Key Saved');
+            });
+            document.getElementById('btn-clear-inline-key').addEventListener('click', () => {
+                state.apiKey = '';
+                saveState();
+                applyUI();
+                showToast('Cleared API Key');
+            });
+
+            // Settings Modal
+            document.getElementById('btn-open-settings').addEventListener('click', () => {
+                renderSettingsModals();
+                openModal('settings-modal');
+            });
+            document.getElementById('btn-close-settings').addEventListener('click', () => closeModal('settings-modal'));
+            document.getElementById('btn-done-settings').addEventListener('click', () => closeModal('settings-modal'));
+            document.getElementById('modal-board-pills').addEventListener('click', e => {
+                const btn = e.target.closest('.board-pick-btn');
+                if (!btn) return;
+                state.board = btn.dataset.board;
+                saveState();
+                applyUI();
+                renderSettingsModals();
+            });
+            document.getElementById('modal-class-pills').addEventListener('click', e => {
+                const btn = e.target.closest('.mcls-pick-btn');
+                if (!btn) return;
+                state.cls = Number(btn.dataset.mcls);
+                saveState();
+                applyUI();
+                renderSettingsModals();
+            });
+            document.querySelectorAll('.lang-pick-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.lang = btn.dataset.lang;
+                    saveState();
+                    applyUI();
+                });
+            });
+            document.getElementById('btn-reset-progress').addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                state = loadState();
+                saveState();
+                applyUI();
+                showToast('♻️ Progress Reset');
+            });
+
+            // API Key Modal
+            document.getElementById('btn-open-apikey').addEventListener('click', () => openModal('apikey-modal'));
+            document.getElementById('btn-close-apikey').addEventListener('click', () => closeModal('apikey-modal'));
+            document.getElementById('btn-save-modal-key').addEventListener('click', () => {
+                state.apiKey = document.getElementById('apikey-modal-input').value.trim();
+                saveState();
+                applyUI();
+                closeModal('apikey-modal');
+                showToast('🔑 Gemini API Key Saved');
+            });
+            document.getElementById('btn-clear-modal-key').addEventListener('click', () => {
+                state.apiKey = '';
+                saveState();
+                applyUI();
+                closeModal('apikey-modal');
+            });
+
+            // Name Modal
+            document.getElementById('btn-edit-name').addEventListener('click', () => {
+                document.getElementById('name-modal-input').value = state.playerName;
+                openModal('name-modal');
+            });
+            document.getElementById('btn-cancel-name').addEventListener('click', () => closeModal('name-modal'));
+            document.getElementById('btn-save-name').addEventListener('click', () => {
+                const v = document.getElementById('name-modal-input').value.trim();
+                if (v) { state.playerName = v; saveState(); applyUI(); }
+                closeModal('name-modal');
+            });
+        }
+
+        function startOnlineQuestion() {
+            const classBank = NCERT_BANK[state.cls] || NCERT_BANK[9];
+            const raw = classBank[runtime.onlineQIdx % classBank.length];
+            const q = shuffleQuestionOptions({
+                q: state.lang === 'hi' ? raw.qHi : raw.qEn,
+                opts: raw.opts,
+                ans: raw.ans
+            });
+            document.getElementById('online-q-card').classList.remove('hidden');
+            document.getElementById('online-q-num').textContent = `Q ${runtime.onlineQIdx + 1} / 10`;
+            document.getElementById('online-my-score').textContent = `You: ${runtime.onlineScore}`;
+            document.getElementById('online-q-text').textContent = q.q;
+            const optsEl = document.getElementById('online-q-opts');
+            optsEl.innerHTML = q.opts.map((o, i) => `<button type="button" class="btn-press text-left px-3 py-2 rounded-xl bg-white/10 hover:bg-cyan-500/20 text-xs font-bold">${o}</button>`).join('');
+            optsEl.querySelectorAll('button').forEach((btn, i) => {
+                btn.addEventListener('click', () => {
+                    if (i === q.ans) {
+                        runtime.onlineScore += 10;
+                        runtime.onlineStreak++;
+                    } else {
+                        runtime.onlineStreak = 0;
+                    }
+                    simulateArenaDeltaThrottled(runtime.onlineQIdx);
+                    runtime.onlineQIdx++;
+                    renderRoster();
+                    renderLeaderboard();
+                    drawTrophyCanvas();
+                    startOnlineQuestion();
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            unlockScroll();
+            buildArenaRoster(runtime.arenaSeed);
+            initGalaxyBackground();
+            wireEvents();
+            applyUI();
+        });
+    </script>
+</body>
+</html>
